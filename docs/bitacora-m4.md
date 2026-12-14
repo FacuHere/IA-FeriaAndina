@@ -62,7 +62,7 @@
     `UPDATE`. Es inalcanzable: la fila ya está bloqueada con `FOR UPDATE` y el stock se
     comprobó antes, así que esa rama nunca se ejecuta.
   Lectura: `productos.validaciones.ts` tiene 100 % de cobertura y aun así acepta
-  `cooperativaId` fuera del rango de INTEGER [confirmar en el navegador]. La cobertura
+  `cooperativaId` fuera del rango de INTEGER (observación de la validación por lectura del código). La cobertura
   mide qué líneas se ejecutan, no qué casos se probaron.
 - Dependencia nueva: `@vitest/coverage-v8` (devDependency, misma versión que Vitest),
   necesaria para medir cobertura según la consigna.
@@ -118,12 +118,31 @@ Diagnóstico de la IA sobre `api/src/servicios/pedidos.service.ts` (sin cambios 
   altera el JSON de salida. Los 64 tests siguieron en verde.
 
   
-## Code review (PR: link)
+## Code review del [PR 1 del módulo 3](https://github.com/KROMA-networking/IA-FeriaAndina/pull/1)
+
+Antigravity revisó el diff f32632e..349d5df de api/src y api/sql. Evaluación propuesta con asistencia de Codex, pendiente de validación personal.
+
 | Comentario de la IA | Veredicto | Motivo |
 |---|---|---|
-- Mi observación: (completar)
+| 1. Rango de enteros y OFFSET | 🟡 Discutible | Un entero seguro en JavaScript puede superar INTEGER. El cálculo de página también puede perder precisión, pero eso por sí solo no demuestra que PostgreSQL devuelva 500. |
+| 2. Errores del pool y tiempos de espera | 🟡 Discutible | Conviene manejar errores de conexiones inactivas. El tiempo de adquisición de conexión y el de ejecución de una consulta son distintos. |
+| 3. Cabeceras ya enviadas | 🟢 Correcto | El manejador global intenta responder siempre. Si la respuesta ya comenzó, corresponde delegar el error a Express. |
+| 4. Límites y aserciones SQL | 🟢 Correcto | Faltan casos como página repetida. Verificar los marcadores aislados no demuestra el orden ni el filtro. |
+| 5. Identificación de Express y 404 | 🟢 Correcto | Se usa la configuración predeterminada. Ocultar el framework es una mejora menor. Un 404 en JSON mejora el contrato de la API. |
+| 6. Puerto y cierre | 🟢 Correcto | Se controla que el puerto sea positivo pero falta el máximo de 65535. El inicio del servidor tampoco contempla su cierre ordenado. |
+| 7. res.locals y ceros iniciales | 🟡 Discutible | El router registra primero la validación y el controlador documenta esa dependencia. La consigna no prohíbe ceros iniciales. |
+| 8. Datos de prueba | 🟡 Discutible | La segunda carga falla por las claves repetidas. Como el script está dentro de una transacción, ese error impide duplicar los productos en esa ejecución. |
+
+**Contraste adicional sugerido por Codex.** Los tests de productos simulan la consulta y los de pedidos verifican cambios reales en PostgreSQL. Se agregó una prueba complementaria del catálogo con dos cooperativas y tres páginas. La observación personal del estudiante queda pendiente.
 
 ## Seguridad
-- npm audit: (completar)
-- Vulnerabilidad corregida: (completar) (categoría OWASP: …)
-- Test que lo demuestra: (completar)
+
+- Control de acceso. El servicio filtra por producto y cooperativa. Eso comprueba la relación entre datos. Para evaluar permisos de una persona hace falta definir qué operaciones son públicas y cuáles dependen de una identidad autenticada. Pendiente de contrastar con el brief.
+- npm audit en api y web no pudo consultar registry.npmjs.org (ENOTFOUND). Repetir con acceso al registro.
+- Historial local. La búsqueda de nombres .env y de patrones comunes de claves no encontró coincidencias. Es un control parcial, no una garantía de ausencia de secretos.
+- Mejora de configuración de baja severidad, relacionada con [A02:2025](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/). Se desactivó X-Powered-By siguiendo la [recomendación de Express](https://expressjs.com/en/advanced/best-practice-security.html). Reduce información expuesta y no sustituye controles de autorización.
+- Evidencia en api/src/app.test.ts. La misma prueba falló [antes](evidencia/antes.txt) al recibir Express y pasó [después](evidencia/despues.txt). Confirmar con el mentor si esta mejora menor cumple el requisito de vulnerabilidad.
+
+## Verificación posterior
+
+Pasaron las 66 pruebas de API con PostgreSQL 18 (42 de pedidos y una de catálogo con base real), además de seis de web. [Reporte de cobertura](evidencia/cobertura.txt) con 94,77 % de líneas y 93,84 % de ramas. Revisar los caminos de error sin cubrir en servicios antes de generalizar este resultado.

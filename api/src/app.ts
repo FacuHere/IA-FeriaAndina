@@ -7,6 +7,7 @@ import { productosRouter } from './rutas/productos.routes.ts';
  */
 export function crearApp() {
   const app = express();
+  app.disable('x-powered-by');
 
   app.use(express.json());
   app.use(productosRouter);

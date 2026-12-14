@@ -133,26 +133,23 @@ Antigravity revisó el diff f32632e..349d5df de api/src y api/sql. Evaluación p
 | 7. res.locals y ceros iniciales | 🟡 Discutible | El router registra primero la validación y el controlador documenta esa dependencia. La consigna no prohíbe ceros iniciales. |
 | 8. Datos de prueba | 🟡 Discutible | La segunda carga falla por las claves repetidas. Como el script está dentro de una transacción, ese error impide duplicar los productos en esa ejecución. |
 
-**Contraste adicional sugerido por Codex.** Los tests de productos simulan la consulta y los de pedidos verifican cambios reales en PostgreSQL. Se agregó una prueba complementaria del catálogo con dos cooperativas y tres páginas. La observación personal del estudiante queda pendiente.
+**Observación propia:** Durante la actualización de Vitest detecté que la configuración de TypeScript compilaba también los archivos de prueba dentro de `dist/`. Al ejecutar Vitest 5.1.2, se detectaron 79 tests en lugar de los 66 esperados.
+
+Revisé el `tsconfig.json` original del PR #1 y comprobé que incluía toda la carpeta `src`. Para resolverlo, configuré Vitest para ejecutar únicamente los tests de `src/**/*.test.ts`.
+
+Después del cambio, los 66 tests pasaron correctamente.
 
 ## Seguridad
 
-- Control de acceso. El servicio filtra por producto y cooperativa. Eso comprueba la relación entre datos. Para evaluar permisos de una persona hace falta definir qué operaciones son públicas y cuáles dependen de una identidad autenticada. Pendiente de contrastar con el brief.
-- Auditoría inicial (`npm audit`): 7 vulnerabilidades en API
-  (5 moderadas y 2 críticas) y 3 en web
-  (1 moderada y 2 críticas).
-- La auditoría de dependencias de producción (`--omit=dev`)
-  no encontró vulnerabilidades.
-- Se actualizó Vitest a 5.1.2 en API y web, y
-  @vitest/coverage-v8 a 5.1.2 en API.
-- Después de la actualización, ambas auditorías informaron
-  0 vulnerabilidades.
+- Control de acceso (OWASP A01:2025): se comprobó que las consultas utilizan parámetros y filtran por producto y cooperativa. Sin embargo, los endpoints todavía no verifican la identidad ni el rol del usuario autenticado.
+  Se identificó este riesgo y se planificó incorporar autenticación y autorización por cooperativa en el módulo 6.
+- Auditoría inicial (`npm audit`): 7 vulnerabilidades en API (5 moderadas y 2 críticas) y 3 en web (1 moderada y 2 críticas).
+- La auditoría de dependencias de producción (`--omit=dev`) no encontró vulnerabilidades.
+- Se actualizó Vitest a 5.1.2 en API y web, y @vitest/coverage-v8 a 5.1.2 en API.
+- Después de la actualización, ambas auditorías informaron 0 vulnerabilidades.
 - Categoría OWASP Top 10:2025: A03 Software Supply Chain Failures.
-- La actualización provocó que Vitest detectara pruebas
-  compiladas dentro de dist/. Se creó api/vitest.config.ts
-  para ejecutar únicamente los tests de src/.
-- Después de corregir la configuración, los 66 tests del
-  backend y los 6 del frontend pasaron correctamente.
+- La actualización provocó que Vitest detectara pruebas compiladas dentro de dist/. Se creó api/vitest.config.ts para ejecutar únicamente los tests de src/.
+- Después de corregir la configuración, los 66 tests del backend y los 6 del frontend pasaron correctamente.
 - Historial local. La búsqueda de nombres .env y de patrones comunes de claves no encontró coincidencias. Es un control parcial, no una garantía de ausencia de secretos.
 - Mejora de configuración de baja severidad, relacionada con [A02:2025](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/). Se desactivó X-Powered-By siguiendo la [recomendación de Express](https://expressjs.com/en/advanced/best-practice-security.html). Reduce información expuesta y no sustituye controles de autorización.
 - Evidencia en api/src/app.test.ts. La misma prueba falló [antes](evidencia/antes.txt) al recibir Express y pasó [después](evidencia/despues.txt). Confirmar con el mentor si esta mejora menor cumple el requisito de vulnerabilidad.
@@ -178,3 +175,10 @@ La cobertura incluye todos los archivos fuente. server.ts
 no está cubierto y quedan algunos caminos de error en
 pedidos.service.ts y pedidos.controller.ts.
 [Reporte de cobertura final](evidencia/cobertura-final-m4.txt)
+
+## Reflexión final
+
+- Una cobertura elevada no garantiza que estén contemplados todos los casos borde.
+- Las sugerencias de la IA deben contrastarse con el código, los requerimientos y los resultados de las pruebas.
+- Una actualización de dependencias puede resolver vulnerabilidades y generar incompatibilidades.
+- Como mejora para AGENTS.md, propondría verificar las dependencias, los permisos de usuario y la pertenencia de los recursos a cada cooperativa.

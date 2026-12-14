@@ -1,0 +1,48 @@
+name: Calidad de Feria Andina
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: feria_andina_test
+          POSTGRES_USER: pruebas
+          POSTGRES_PASSWORD: solo_ci
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U pruebas -d feria_andina_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGDATABASE: feria_andina_test
+      PGUSER: pruebas
+      PGPASSWORD: solo_ci
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --prefix api
+      - run: npm ci --prefix web
+      - run: psql -v ON_ERROR_STOP=1 -f api/sql/schema.sql
+      - run: npm run lint --prefix api
+      - run: npm run lint --prefix web
+      - run: npm run integracion --prefix api
+      - run: npm test --prefix web
+      - run: npm run build --prefix api
+      - run: npm run build --prefix web
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cobertura-api
+          path: api/coverage/
+          if-no-files-found: error
+

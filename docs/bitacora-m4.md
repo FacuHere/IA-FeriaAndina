@@ -138,7 +138,21 @@ Antigravity revisó el diff f32632e..349d5df de api/src y api/sql. Evaluación p
 ## Seguridad
 
 - Control de acceso. El servicio filtra por producto y cooperativa. Eso comprueba la relación entre datos. Para evaluar permisos de una persona hace falta definir qué operaciones son públicas y cuáles dependen de una identidad autenticada. Pendiente de contrastar con el brief.
-- npm audit en api y web no pudo consultar registry.npmjs.org (ENOTFOUND). Repetir con acceso al registro.
+- Auditoría inicial (`npm audit`): 7 vulnerabilidades en API
+  (5 moderadas y 2 críticas) y 3 en web
+  (1 moderada y 2 críticas).
+- La auditoría de dependencias de producción (`--omit=dev`)
+  no encontró vulnerabilidades.
+- Se actualizó Vitest a 5.1.2 en API y web, y
+  @vitest/coverage-v8 a 5.1.2 en API.
+- Después de la actualización, ambas auditorías informaron
+  0 vulnerabilidades.
+- Categoría OWASP Top 10:2025: A03 Software Supply Chain Failures.
+- La actualización provocó que Vitest detectara pruebas
+  compiladas dentro de dist/. Se creó api/vitest.config.ts
+  para ejecutar únicamente los tests de src/.
+- Después de corregir la configuración, los 66 tests del
+  backend y los 6 del frontend pasaron correctamente.
 - Historial local. La búsqueda de nombres .env y de patrones comunes de claves no encontró coincidencias. Es un control parcial, no una garantía de ausencia de secretos.
 - Mejora de configuración de baja severidad, relacionada con [A02:2025](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/). Se desactivó X-Powered-By siguiendo la [recomendación de Express](https://expressjs.com/en/advanced/best-practice-security.html). Reduce información expuesta y no sustituye controles de autorización.
 - Evidencia en api/src/app.test.ts. La misma prueba falló [antes](evidencia/antes.txt) al recibir Express y pasó [después](evidencia/despues.txt). Confirmar con el mentor si esta mejora menor cumple el requisito de vulnerabilidad.
@@ -146,3 +160,21 @@ Antigravity revisó el diff f32632e..349d5df de api/src y api/sql. Evaluación p
 ## Verificación posterior
 
 Pasaron las 66 pruebas de API con PostgreSQL 18 (42 de pedidos y una de catálogo con base real), además de seis de web. [Reporte de cobertura](evidencia/cobertura.txt) con 94,77 % de líneas y 93,84 % de ramas. Revisar los caminos de error sin cubrir en servicios antes de generalizar este resultado.
+
+## Verificación final con Vitest 5.1.2
+
+| Métrica | Resultado |
+|---|---:|
+| Tests backend | 66/66 |
+| Tests frontend | 6/6 |
+| Statements | 92,36 % |
+| Branches | 91,07 % |
+| Functions | 93,33 % |
+| Lines | 92,36 % |
+| Vulnerabilidades API | 0 |
+| Vulnerabilidades web | 0 |
+
+La cobertura incluye todos los archivos fuente. server.ts
+no está cubierto y quedan algunos caminos de error en
+pedidos.service.ts y pedidos.controller.ts.
+[Reporte de cobertura final](evidencia/cobertura-final-m4.txt)

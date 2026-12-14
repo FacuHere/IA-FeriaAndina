@@ -1,15 +1,23 @@
-# Historial de cambios
+# Changelog
 
-Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
+Los cambios relevantes se registran según [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-14
+
 ### Añadido
-- Pruebas de integración del catálogo y de configuración HTTP.
-- Contrato OpenAPI, verificación en PR y comando /describir-pr.
-- Scripts de lint, check e integración con cobertura.
+- Creación de pedidos con descuento del 10 % desde diez unidades y control transaccional de stock.
+- Pruebas de integración de pedidos y paginación del catálogo con PostgreSQL.
+- README, contrato OpenAPI y flujo de integración continua.
+- Scripts de lint, check y cobertura, y comando de IA /describir-pr.
+
+### Corregido
+- Validación de enteros fuera del rango de PostgreSQL en POST /pedidos.
+- Selección exclusiva de pruebas TypeScript de src con Vitest 5.
 
 ### Seguridad
-- Se omite la cabecera X-Powered-By.
+- Desactivada la identificación de Express en las respuestas.
+- Actualizadas las dependencias vulnerables de testing. Ambas auditorías quedaron en cero.
 
-Versión propuesta 1.0.1 respecto de los paquetes 1.0.0. La mejora de configuración es compatible y la automatización no amplía la API pública de M5. No se creó una etiqueta.
+La versión 1.1.0 corresponde a las funcionalidades compatibles agregadas respecto de main (1.0.0). Se prepara la versión localmente; aún no se publicó un tag ni una release.

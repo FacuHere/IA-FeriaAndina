@@ -7,7 +7,7 @@ Se probó una exportación limpia del código con npm ci. La caché aislada no t
 El router exige cooperativaId en GET y aplica pagina 1 por omisión. POST recibe tres enteros y devuelve 201, 400, 404 o 409, además del 500 común. La fecha de PostgreSQL se serializa como cadena. El contrato no exige importes del cliente. JSON es sintaxis válida de YAML 1.2.
 
 ## PR y versión
-[Borrador revisado con /describir-pr](pr-m5.md). La rama local no se publicó. Propuesta 1.0.1 sobre 1.0.0 por el ajuste de configuración compatible. Revisar SemVer si el PR incorpora pedidos por primera vez en una versión publicada.
+[Borrador revisado con /describir-pr](pr-m5.md). La rama local no se publicó. Versión 1.1.0 sobre main (1.0.0). El PR incorpora una funcionalidad compatible, POST /pedidos, además de cambios de calidad y automatización. Se actualizó el número de versión de ambos paquetes, sus locks y el contrato OpenAPI. No se publicó una etiqueta.
 
 ## Pipeline
 - [Rojo local](evidencia/rojo.txt) al invertir la aserción sobre la cabecera en una copia aislada.
@@ -26,3 +26,10 @@ La aprobación del cambio y la publicación quedan a cargo del responsable del p
 
 ## Repetición desde un clon local
 Se clonó la rama desde un bundle de Git en una carpeta nueva. Con npm ci --offline y la caché del usuario se instalaron ambos proyectos. Las seis pruebas de web, los dos builds y los dos lint pasaron. El worker por procesos de Vitest falló una vez con ERR_IPC_CHANNEL_CLOSED. Con npm run integracion --prefix api -- --pool=threads --no-file-parallelism pasaron las [66 pruebas](evidencia/clon-m5.txt) sobre una base vacía inicializada con schema.sql. La cobertura de este clon fue 89,78 % de líneas. Se midió en un entorno distinto del primer reporte. No se atribuye la diferencia a una causa sin comprobarla.
+
+## Revisión después de integrar M4 definitivo
+
+- Se conservaron Vitest 5.1.2 y api/vitest.config.ts. En la terminal del estudiante, check pasó en API y web con compilaciones correctas y 72 pruebas aprobadas. Integracion ejecutó 66 pruebas de API con PostgreSQL y 92,36 % de cobertura de líneas. npm audit informó cero vulnerabilidades en ambos proyectos.
+- El README usa Get-Credential y la ruta de PostgreSQL 18 de Windows. Se agregó api/.env.example sin claves reales como referencia de variables de sesión. Falta repetir la instalación y el arranque con la versión final desde un clon limpio.
+- Al contrastar OpenAPI con el código de GET /productos, se precisó el rango de enteros seguros que acepta la validación. El límite de INTEGER de PostgreSQL es un riesgo conocido documentado; POST /pedidos sí limita los tres campos al rango de la base.
+- Falta usar el comando /describir-pr en Antigravity, abrir el PR, obtener las dos corridas reales y registrar sus enlaces.

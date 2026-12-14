@@ -1,0 +1,44 @@
+
+> feria-andina-api@1.0.0 integracion
+> node base-prueba.mjs && vitest run --coverage --pool=threads --no-file-parallelism
+
+
+      Coverage enabled with v8
+
+ Ô£ô src/rutas/pedidos.routes.test.ts (42 tests) 426ms
+ Ô£ô src/rutas/productos.routes.test.ts (13 tests) 104ms
+ Ô£ô src/servicios/descuentos.test.ts (9 tests) 5ms
+ Ô£ô src/rutas/catalogo.integracion.test.ts (1 test) 153ms
+ Ô£ô src/app.test.ts (1 test) 43ms
+
+ Test Files  5 passed (5)
+      Tests  66 passed (66)
+   Start at  12:45:37
+   Duration  4.98s (transform 197ms, setup 0ms, collect 1.95s, tests 731ms, environment 2ms, prepare 932ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   89.78 |    91.04 |   81.25 |   89.78 |                   
+ api               |       0 |        0 |       0 |       0 |                   
+  base-prueba.mjs  |       0 |        0 |       0 |       0 | 1                 
+  lint.mjs         |       0 |        0 |       0 |       0 | 1-16              
+ api/src           |   76.92 |    85.71 |      50 |   76.92 |                   
+  app.ts           |     100 |      100 |     100 |     100 |                   
+  server.ts        |       0 |        0 |       0 |       0 | 1-8               
+ .../controladores |      95 |    88.88 |     100 |      95 |                   
+  ...controller.ts |    92.3 |    83.33 |     100 |    92.3 | 34-35             
+  ...controller.ts |     100 |      100 |     100 |     100 |                   
+ api/src/rutas     |     100 |      100 |     100 |     100 |                   
+  ...dos.routes.ts |     100 |      100 |     100 |     100 |                   
+  ...tos.routes.ts |     100 |      100 |     100 |     100 |                   
+ api/src/servicios |   94.28 |    88.88 |     100 |   94.28 |                   
+  db.ts            |     100 |      100 |     100 |     100 |                   
+  descuentos.ts    |     100 |      100 |     100 |     100 |                   
+  ...os.service.ts |    92.3 |    84.61 |     100 |    92.3 | 157-159,181-186   
+  ...os.service.ts |     100 |      100 |     100 |     100 |                   
+ ...c/validaciones |     100 |      100 |     100 |     100 |                   
+  ...lidaciones.ts |     100 |      100 |     100 |     100 |                   
+  ...lidaciones.ts |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------

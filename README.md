@@ -17,7 +17,7 @@ createdb feria_andina_test
 createdb feria_andina_demo
 $env:PGDATABASE='feria_andina_test'
 psql -v ON_ERROR_STOP=1 -f api/sql/schema.sql
-npm.cmd run integracion --prefix api
+npm.cmd run integracion --prefix api -- --pool=threads --no-file-parallelism
 npm.cmd run check --prefix web
 npm.cmd run lint --prefix api
 npm.cmd run build --prefix api
@@ -43,3 +43,4 @@ En otra terminal desde la raíz ejecutá npm.cmd run dev --prefix web y abrí la
 El lint recorre el árbol sintáctico de TypeScript para rechazar any explícito y debugger. Después ejecuta el chequeo de tipos. El flujo de Actions ejecuta las pruebas con una base efímera. Para impedir la fusión de un PR fallido hay que exigir el check pruebas en las reglas de main. El workflow solo informa el resultado.
 
 El contrato está en docs/openapi.yaml. Quedan fuera del MVP los pagos, seguimiento de envíos, notificaciones y aplicación nativa.
+

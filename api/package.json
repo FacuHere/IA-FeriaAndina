@@ -8,7 +8,10 @@
     "dev": "node --watch src/server.ts",
     "start": "tsc && node dist/server.js",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "node lint.mjs && npm run typecheck",
+    "check": "npm run lint && npm test && npm run build",
+    "integracion": "node base-prueba.mjs && vitest run --coverage"
   },
   "dependencies": {
     "express": "^4.21.2",

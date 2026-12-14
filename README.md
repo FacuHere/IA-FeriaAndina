@@ -29,6 +29,7 @@ En la terminal de la API, configurar las variables descritas en api/.env.example
 $pgbin = 'C:\Program Files\PostgreSQL\18\bin'
 $env:PGHOST = 'localhost'
 $env:PGPORT = '5432'
+$env:PGCLIENTENCODING = 'UTF8'
 $credencial = Get-Credential -UserName postgres -Message 'PostgreSQL local'
 $env:PGUSER = $credencial.UserName
 $env:PGPASSWORD = $credencial.GetNetworkCredential().Password
@@ -60,7 +61,7 @@ Se esperan 66 pruebas de API y 6 de web, sin omisiones. El script integracion ex
 
 ## Levantar la demo
 
-En la misma terminal, configurar la base demo recién creada. Ejecutar datos-prueba.sql una sola vez sobre esa base vacía.
+En la misma terminal, configurar la base demo recién creada. Ejecutar datos-prueba.sql una sola vez sobre esa base vacía. Mantener PGCLIENTENCODING=UTF8 al importar para preservar acentos y eñes de los archivos SQL.
 
 ~~~powershell
 $env:PGDATABASE = $baseDemo

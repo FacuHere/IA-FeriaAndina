@@ -1,7 +1,7 @@
 # Bitácora M5 · Feria Andina se verifica sola
 
 ## README
-Se probó una exportación limpia del código con npm ci. La caché aislada no tenía xtend. La caché local del usuario permitió instalar 249 paquetes de API y 174 de web sin red. Se separó la creación de bases de la carga de ejemplo y se documentó PowerShell 7.1 para MaskInput. El proyecto carecía de .env.example y no cargaba archivos de entorno. Se documentan variables de sesión. Falta comprobar el arranque interactivo en el equipo de destino.
+Se probó una exportación limpia del código con npm ci. La caché aislada no tenía xtend. La caché local del usuario permitió instalar 249 paquetes de API y 174 de web sin red. Se separó la creación de bases de la carga de ejemplo y se documentó PowerShell 7.1 para MaskInput. El proyecto carecía de .env.example y no cargaba archivos de entorno. Se documentan variables de sesión. El arranque interactivo se verificó en el clon de la versión 1.1.0, como se detalla más abajo.
 
 ## OpenAPI
 El router exige cooperativaId en GET y aplica pagina 1 por omisión. POST recibe tres enteros y devuelve 201, 400, 404 o 409, además del 500 común. La fecha de PostgreSQL se serializa como cadena. El contrato no exige importes del cliente. JSON es sintaxis válida de YAML 1.2.
@@ -30,6 +30,13 @@ Se clonó la rama desde un bundle de Git en una carpeta nueva. Con npm ci --offl
 ## Revisión después de integrar M4 definitivo
 
 - Se conservaron Vitest 5.1.2 y api/vitest.config.ts. En la terminal del estudiante, check pasó en API y web con compilaciones correctas y 72 pruebas aprobadas. Integracion ejecutó 66 pruebas de API con PostgreSQL y 92,36 % de cobertura de líneas. npm audit informó cero vulnerabilidades en ambos proyectos.
-- El README usa Get-Credential y la ruta de PostgreSQL 18 de Windows. Se agregó api/.env.example sin claves reales como referencia de variables de sesión. Falta repetir la instalación y el arranque con la versión final desde un clon limpio.
+- El README usa Get-Credential y la ruta de PostgreSQL 18 de Windows. Se agregó api/.env.example sin claves reales como referencia de variables de sesión. Se repitió la instalación y el arranque con la versión final desde un clon limpio.
 - Al contrastar OpenAPI con el código de GET /productos, se precisó el rango de enteros seguros que acepta la validación. El límite de INTEGER de PostgreSQL es un riesgo conocido documentado; POST /pedidos sí limita los tres campos al rango de la base.
 - Falta usar el comando /describir-pr en Antigravity, abrir el PR, obtener las dos corridas reales y registrar sus enlaces.
+
+## Verificación definitiva del README (1.1.0)
+
+- Se clonó el commit a1a3d26 de la rama modulo5-automatizacion en una carpeta temporal nueva. npm ci instaló 172 paquetes de API y 156 de web. Se obtuvieron 0 vulnerabilidades en ambas instalaciones.
+- Se crearon feria_andina_m5_test y feria_andina_m5_demo en PostgreSQL 18, con el esquema SQL del repositorio. Se ejecutaron los dos comandos check y el script integracion. Pasaron 66 tests de API y 6 de web, lint y ambos builds. Cobertura de líneas 92,36 %, ramas 91,07 %, funciones 93,33 %.
+- Qué falló al seguir el README en limpio. Al cargar los 30 productos de ejemplo, la web mostraba nombres como orgÃ¡nica, cardÃ³n y OrÃ©gano. El primer README no fijaba la codificación de cliente de psql.
+- Qué corregí. Se estableció PGCLIENTENCODING=UTF8 y se repitió la carga en una base nueva feria_andina_m5_demo_utf8. El catálogo en localhost:5173 mostró correctamente orgánica, cardón, Orégano y muña muña. Se agregó esta variable al README y al archivo de ejemplo. Se conservaron las bases anteriores.

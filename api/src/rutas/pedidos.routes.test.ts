@@ -1,3 +1,7 @@
+import { ingreso } from '../ingresoPrueba.ts';
+import { beforeAll as iniciar } from 'vitest';
+let acceso: string;
+iniciar(async () => { acceso = await ingreso(); });
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { app } from '../app.ts';
@@ -234,7 +238,7 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 15,
       });
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 12,
@@ -275,7 +279,7 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 20,
       });
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 9,
@@ -295,7 +299,7 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 20,
       });
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 10,
@@ -311,7 +315,7 @@ describe.skipIf(!esBaseDePrueba)(
     it.each(casosValidacion400)(
       'devuelve 400 con { error } cuando $descripcion',
       async ({ cuerpo, tipoContenido }) => {
-        const peticion = request(app).post('/pedidos');
+        const peticion = request(app).post('/pedidos').set('Authorization', acceso);
 
         if (tipoContenido) {
           peticion.set('Content-Type', tipoContenido);
@@ -329,7 +333,7 @@ describe.skipIf(!esBaseDePrueba)(
 
     it('devuelve 400 con { error } cuando no se envía Content-Type application/json', async () => {
       const respuesta = await request(app)
-        .post('/pedidos')
+        .post('/pedidos').set('Authorization', acceso)
         .set('Content-Type', 'text/plain')
         .send('{"cooperativaId": 1, "productoId": 1, "cantidad": 1}');
 
@@ -347,7 +351,7 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 15,
       });
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 10,
@@ -376,7 +380,7 @@ describe.skipIf(!esBaseDePrueba)(
       await pool.query('DELETE FROM producto WHERE id = $1', [productoIdEliminado]);
       productosCreados.pop();
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId: productoIdEliminado,
         cantidad: 1,
@@ -396,7 +400,7 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 8,
       });
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 2,
@@ -416,7 +420,7 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 0,
       });
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 1,
@@ -436,7 +440,7 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 5,
       });
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 2,
         productoId,
         cantidad: 6,
@@ -457,7 +461,7 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 7,
       });
 
-      const respuesta = await request(app).post('/pedidos').send({
+      const respuesta = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 7,
@@ -481,21 +485,21 @@ describe.skipIf(!esBaseDePrueba)(
         stock: 10,
       });
 
-      const primera = await request(app).post('/pedidos').send({
+      const primera = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 7,
       });
       expect(primera.status).toBe(201);
 
-      const segunda = await request(app).post('/pedidos').send({
+      const segunda = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 4,
       });
       expect(segunda.status).toBe(409);
 
-      const tercera = await request(app).post('/pedidos').send({
+      const tercera = await request(app).post('/pedidos').set('Authorization', acceso).send({
         cooperativaId: 1,
         productoId,
         cantidad: 3,
@@ -516,12 +520,12 @@ describe.skipIf(!esBaseDePrueba)(
       });
 
       const [primera, segunda] = await Promise.all([
-        request(app).post('/pedidos').send({
+        request(app).post('/pedidos').set('Authorization', acceso).send({
           cooperativaId: 1,
           productoId,
           cantidad: 6,
         }),
-        request(app).post('/pedidos').send({
+        request(app).post('/pedidos').set('Authorization', acceso).send({
           cooperativaId: 1,
           productoId,
           cantidad: 6,

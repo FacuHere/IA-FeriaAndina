@@ -1,280 +1,1462 @@
 {
-  "openapi": "3.0.3",
-  "info": {
-    "title": "Feria Andina",
-    "version": "1.0.1"
-  },
-  "paths": {
-    "/productos": {
-      "get": {
-        "summary": "Hasta 20 productos ordenados por id",
-        "parameters": [
-          {
-            "name": "cooperativaId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 1
-            }
-          },
-          {
-            "name": "pagina",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Hasta 20 productos ordenados por id",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 2147483647
-                      },
-                      "nombre": {
-                        "type": "string"
-                      },
-                      "precio": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "stock": {
-                        "type": "integer",
-                        "minimum": 0
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "nombre",
-                      "precio",
-                      "stock"
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Entrada inválida",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Feria Andina",
+  "version": "2.0.0"
+ },
+ "paths": {
+  "/productos": {
+   "get": {
+    "summary": "Hasta 20 productos ordenados por id",
+    "parameters": [
+     {
+      "name": "cooperativaId",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
       }
+     },
+     {
+      "name": "pagina",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Hasta 20 productos ordenados por id",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+           },
+           "nombre": {
+            "type": "string"
+           },
+           "precio": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "stock": {
+            "type": "integer",
+            "minimum": 0
+           }
+          },
+          "required": [
+           "id",
+           "nombre",
+           "precio",
+           "stock"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Entrada inválida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
     },
-    "/pedidos": {
-      "post": {
-        "summary": "Confirmar un producto con descuento desde 10 unidades",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "cooperativaId": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 2147483647
-                  },
-                  "productoId": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 2147483647
-                  },
-                  "cantidad": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 2147483647
-                  }
-                },
-                "required": [
-                  "cooperativaId",
-                  "productoId",
-                  "cantidad"
-                ]
-              }
-            }
-          }
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   },
+   "post": {
+    "summary": "Publicar producto",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "nombre": {
+          "type": "string"
+         },
+         "precio": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "stock": {
+          "type": "integer",
+          "minimum": 0
+         }
         },
-        "responses": {
-          "201": {
-            "description": "Confirmar un producto con descuento desde 10 unidades",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 2147483647
-                    },
-                    "cooperativaId": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 2147483647
-                    },
-                    "productoId": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 2147483647
-                    },
-                    "cantidad": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 2147483647
-                    },
-                    "subtotal": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "descuento": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "total": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "creadoEn": {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "cooperativaId",
-                    "productoId",
-                    "cantidad",
-                    "subtotal",
-                    "descuento",
-                    "total",
-                    "creadoEn"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Entrada inválida",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No encontrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Stock o estado incompatible",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
+        "required": [
+         "nombre",
+         "precio",
+         "stock"
+        ]
+       }
       }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Publicar producto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 2147483647
+          },
+          "nombre": {
+           "type": "string"
+          },
+          "precio": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "stock": {
+           "type": "integer",
+           "minimum": 0
+          }
+         },
+         "required": [
+          "id",
+          "nombre",
+          "precio",
+          "stock"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Entrada inválida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   }
+  },
+  "/pedidos": {
+   "post": {
+    "summary": "Confirmar un producto con descuento desde 10 unidades",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "cooperativaId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+         },
+         "productoId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+         },
+         "cantidad": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+         }
+        },
+        "required": [
+         "cooperativaId",
+         "productoId",
+         "cantidad"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Confirmar un producto con descuento desde 10 unidades",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 2147483647
+          },
+          "cooperativaId": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 2147483647
+          },
+          "productoId": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 2147483647
+          },
+          "cantidad": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 2147483647
+          },
+          "subtotal": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "descuento": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "total": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "creadoEn": {
+           "type": "string",
+           "format": "date-time"
+          }
+         },
+         "required": [
+          "id",
+          "cooperativaId",
+          "productoId",
+          "cantidad",
+          "subtotal",
+          "descuento",
+          "total",
+          "creadoEn"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Entrada inválida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No encontrado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Stock o estado incompatible",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   },
+   "get": {
+    "summary": "Pedidos de la cooperativa",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Pedidos de la cooperativa",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+           },
+           "nombre": {
+            "type": "string"
+           },
+           "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+           },
+           "total": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "estado": {
+            "type": "string",
+            "enum": [
+             "recibido",
+             "preparado",
+             "entregado"
+            ]
+           }
+          },
+          "required": [
+           "id",
+           "nombre",
+           "cantidad",
+           "total",
+           "estado"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   }
+  },
+  "/sesion": {
+   "post": {
+    "summary": "Iniciar sesión",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "usuario": {
+          "type": "string"
+         },
+         "clave": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "usuario",
+         "clave"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Iniciar sesión",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "token": {
+           "type": "string"
+          },
+          "rol": {
+           "type": "string"
+          },
+          "cooperativaId": {
+           "type": "integer",
+           "nullable": true
+          }
+         },
+         "required": [
+          "token",
+          "rol",
+          "cooperativaId"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Entrada inválida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
     }
+   },
+   "delete": {
+    "summary": "Cerrar sesión",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": "Cerrar sesión"
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   }
+  },
+  "/cooperativas": {
+   "get": {
+    "summary": "Cooperativas disponibles",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Cooperativas disponibles",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+           },
+           "nombre": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "nombre"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   }
+  },
+  "/productos/{id}": {
+   "put": {
+    "summary": "Editar producto",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "nombre": {
+          "type": "string"
+         },
+         "precio": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "stock": {
+          "type": "integer",
+          "minimum": 0
+         }
+        },
+        "required": [
+         "nombre",
+         "precio",
+         "stock"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Editar producto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 2147483647
+          },
+          "nombre": {
+           "type": "string"
+          },
+          "precio": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "stock": {
+           "type": "integer",
+           "minimum": 0
+          }
+         },
+         "required": [
+          "id",
+          "nombre",
+          "precio",
+          "stock"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Entrada inválida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No encontrado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Archivar producto",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Archivar producto"
+     },
+     "400": {
+      "description": "Entrada inválida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No encontrado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   }
+  },
+  "/pedidos/{id}": {
+   "patch": {
+    "summary": "Avanzar al estado siguiente",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "estado": {
+          "type": "string",
+          "enum": [
+           "preparado",
+           "entregado"
+          ]
+         }
+        },
+        "required": [
+         "estado"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Avanzar al estado siguiente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 2147483647
+          },
+          "estado": {
+           "type": "string",
+           "enum": [
+            "recibido",
+            "preparado",
+            "entregado"
+           ]
+          }
+         },
+         "required": [
+          "id",
+          "estado"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Entrada inválida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Stock o estado incompatible",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   }
+  },
+  "/ventas": {
+   "get": {
+    "summary": "Entregas por producto y mes",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Entregas por producto y mes",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+           },
+           "nombre": {
+            "type": "string"
+           },
+           "mes": {
+            "type": "string"
+           },
+           "unidades": {
+            "type": "string"
+           },
+           "total": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "nombre",
+           "mes",
+           "unidades",
+           "total"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sesión requerida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Rol incorrecto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Error interno",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "sesion": []
+     }
+    ]
+   }
   }
+ },
+ "components": {
+  "securitySchemes": {
+   "sesion": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ }
 }

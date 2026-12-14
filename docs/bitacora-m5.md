@@ -20,7 +20,7 @@ El router exige cooperativaId en GET y aplica pagina 1 por omisión. POST recibe
 |---|---|---|
 | Lint, pruebas y compilación | npm run check | Controles deterministas. Se ejecutó en web. |
 | Validar base de prueba y medir cobertura | npm run integracion | Evita informar éxito sin PostgreSQL. |
-| Borrador de PR | /describir-pr aplicado por Codex | Sintetiza el diff y separa resultados de riesgos. No se ejecutó en Antigravity. |
+| Borrador de PR | /describir-pr en Antigravity | El agente comparó modulo5-automatizacion (788c7f5) con main (349d5df). |
 
 La aprobación del cambio y la publicación quedan a cargo del responsable del proyecto.
 
@@ -32,7 +32,7 @@ Se clonó la rama desde un bundle de Git en una carpeta nueva. Con npm ci --offl
 - Se conservaron Vitest 5.1.2 y api/vitest.config.ts. En la terminal del estudiante, check pasó en API y web con compilaciones correctas y 72 pruebas aprobadas. Integracion ejecutó 66 pruebas de API con PostgreSQL y 92,36 % de cobertura de líneas. npm audit informó cero vulnerabilidades en ambos proyectos.
 - El README usa Get-Credential y la ruta de PostgreSQL 18 de Windows. Se agregó api/.env.example sin claves reales como referencia de variables de sesión. Se repitió la instalación y el arranque con la versión final desde un clon limpio.
 - Al contrastar OpenAPI con el código de GET /productos, se precisó el rango de enteros seguros que acepta la validación. El límite de INTEGER de PostgreSQL es un riesgo conocido documentado; POST /pedidos sí limita los tres campos al rango de la base.
-- Falta usar el comando /describir-pr en Antigravity, abrir el PR, obtener las dos corridas reales y registrar sus enlaces.
+- Se ejecutó el workflow /describir-pr en Antigravity. El agente informó 20 commits y 37 archivos modificados en el estado revisado. Se contrastó el diff y se precisó que integracion es un script de la API, mientras que lint y check existen en ambos proyectos. Se resumió la descripción en docs/pr-m5.md y se agregaron los resultados observados en el clon limpio. Falta abrir el PR y obtener las dos corridas reales.
 
 ## Verificación definitiva del README (1.1.0)
 

@@ -1,0 +1,37 @@
+
+> feria-andina-api@1.0.0 test
+> vitest run src/app.test.ts
+
+
+
+ ÔØ» src/app.test.ts (1 test | 1 failed) 43ms
+   ├ù omite la cabecera de identificaci├│n del framework en respuestas de validaci├│n 42ms
+     ÔåÆ expected { 'x-powered-by': 'Express', ÔÇª(5) } to not have property "x-powered-by"
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ» Failed Tests 1 ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»
+
+ FAIL  src/app.test.ts > omite la cabecera de identificaci├│n del framework en respuestas de validaci├│n
+AssertionError: expected { 'x-powered-by': 'Express', ÔÇª(5) } to not have property "x-powered-by"
+
+- Expected: 
+undefined
+
++ Received: 
+"Express"
+
+ ÔØ» src/app.test.ts:7:33
+      5| it('omite la cabecera de identificaci├│n del framework en respuestas deÔÇª
+      6|   const respuesta = await request(app).get('/productos').expect(400);
+      7|   expect(respuesta.headers).not.toHaveProperty('x-powered-by');
+       |                                 ^
+      8| });
+      9| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1/1]ÔÄ»
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  12:29:02
+   Duration  1.83s (transform 198ms, setup 0ms, collect 743ms, tests 43ms, environment 0ms, prepare 345ms)
+

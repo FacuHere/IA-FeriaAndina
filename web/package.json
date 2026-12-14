@@ -1,6 +1,6 @@
 {
   "name": "feria-andina-web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "node lint.mjs && npm run typecheck",
+    "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.5.0",
@@ -26,6 +28,6 @@
     "jsdom": "^26.0.0",
     "typescript": "^5.7.2",
     "vite": "^6.2.0",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   }
 }

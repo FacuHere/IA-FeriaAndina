@@ -23,3 +23,6 @@ El router exige cooperativaId en GET y aplica pagina 1 por omisión. POST recibe
 | Borrador de PR | /describir-pr aplicado por Codex | Sintetiza el diff y separa resultados de riesgos. No se ejecutó en Antigravity. |
 
 La aprobación del cambio y la publicación quedan a cargo del responsable del proyecto.
+
+## Repetición desde un clon local
+Se clonó la rama desde un bundle de Git en una carpeta nueva. Con npm ci --offline y la caché del usuario se instalaron ambos proyectos. Las seis pruebas de web, los dos builds y los dos lint pasaron. El worker por procesos de Vitest falló una vez con ERR_IPC_CHANNEL_CLOSED. Con npm run integracion --prefix api -- --pool=threads --no-file-parallelism pasaron las [66 pruebas](evidencia/clon-m5.txt) sobre una base vacía inicializada con schema.sql. La cobertura de este clon fue 89,78 % de líneas. Se midió en un entorno distinto del primer reporte. No se atribuye la diferencia a una causa sin comprobarla.

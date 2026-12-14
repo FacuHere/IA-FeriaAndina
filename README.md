@@ -1,4 +1,4 @@
-# Feria Andina · guía local
+# Feria Andina · MVP del módulo 6
 
 Catálogo para cooperativas y pedidos con descuento del 10 % desde diez unidades. La API usa Express y PostgreSQL. La interfaz usa React, Redux y Vite. El repositorio no incluye un archivo .env.example. La configuración se pasa mediante variables de sesión de PowerShell.
 
@@ -33,14 +33,18 @@ En la misma terminal, cambiá a la base de demo. La carga inicial se hace una so
 $env:PGDATABASE='feria_andina_demo'
 psql -v ON_ERROR_STOP=1 -f api/sql/schema.sql
 psql -v ON_ERROR_STOP=1 -f api/sql/datos-prueba.sql
+$env:CLAVE_VALLE=Read-Host 'Clave demo para valle (12 caracteres como mínimo)' -MaskInput
+$env:CLAVE_PUNA=Read-Host 'Clave demo para puna (12 caracteres como mínimo)' -MaskInput
+$env:CLAVE_COMPRADOR=Read-Host 'Clave demo para comprador (12 caracteres como mínimo)' -MaskInput
 npm.cmd run dev --prefix api
 ~~~
 
-En otra terminal desde la raíz ejecutá npm.cmd run dev --prefix web y abrí la dirección que imprime Vite. La API escucha en el puerto 3000. Probá http://localhost:3000/productos?cooperativaId=1 en la versión M5. Para terminar usá Ctrl+C y cerrá las terminales.
+En otra terminal desde la raíz ejecutá npm.cmd run dev --prefix web y abrí la dirección que imprime Vite. La API escucha en el puerto 3000. Usá claves distintas y exclusivas para esta demo. Ingresá como valle, puna o comprador. Cada vez que abras la terminal de la API volvé a configurar las variables. Consultá docs/bitacora-m6.md para la demo. Las rutas de negocio requieren sesión. Para terminar usá Ctrl+C y cerrá las terminales.
 
 ## Mantenimiento
 
 El lint recorre el árbol sintáctico de TypeScript para rechazar any explícito y debugger. Después ejecuta el chequeo de tipos. El flujo de Actions ejecuta las pruebas con una base efímera. Para impedir la fusión de un PR fallido hay que exigir el check pruebas en las reglas de main. El workflow solo informa el resultado.
 
 El contrato está en docs/openapi.yaml. Quedan fuera del MVP los pagos, seguimiento de envíos, notificaciones y aplicación nativa.
+
 

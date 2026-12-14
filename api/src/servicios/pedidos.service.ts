@@ -47,7 +47,7 @@ async function bloquearProductoParaPedido(
   const consultaProducto = `
     SELECT id, precio, stock
     FROM producto
-    WHERE id = $1 AND cooperativa_id = $2
+    WHERE id = $1 AND cooperativa_id = $2 AND activo
     FOR UPDATE
   `;
   const resultadoProducto = await cliente.query<ProductoBloqueado>(

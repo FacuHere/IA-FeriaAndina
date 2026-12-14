@@ -1,3 +1,7 @@
+import { ingreso } from '../ingresoPrueba.ts';
+import { beforeAll as iniciar } from 'vitest';
+let acceso: string;
+iniciar(async () => { acceso = await ingreso(); });
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Producto } from '../servicios/productos.service.ts';
@@ -28,7 +32,7 @@ describe('GET /productos', () => {
     ];
     queryMock.mockResolvedValueOnce({ rows: productosMock });
 
-    const respuesta = await request(app).get('/productos').query({ cooperativaId: '3' });
+    const respuesta = await request(app).get('/productos').set('Authorization', acceso).query({ cooperativaId: '3' });
 
     expect(respuesta.status).toBe(200);
     expect(respuesta.body).toEqual(productosMock);
@@ -47,7 +51,7 @@ describe('GET /productos', () => {
     queryMock.mockResolvedValueOnce({ rows: [] });
 
     const respuesta = await request(app)
-      .get('/productos')
+      .get('/productos').set('Authorization', acceso)
       .query({ cooperativaId: '5', pagina: '3' });
 
     expect(respuesta.status).toBe(200);
@@ -56,7 +60,7 @@ describe('GET /productos', () => {
   });
 
   it('devuelve 400 cuando falta cooperativaId', async () => {
-    const respuesta = await request(app).get('/productos');
+    const respuesta = await request(app).get('/productos').set('Authorization', acceso);
 
     expect(respuesta.status).toBe(400);
     expect(respuesta.body).toEqual({
@@ -69,7 +73,7 @@ describe('GET /productos', () => {
     'devuelve 400 cuando cooperativaId es inválido (%s)',
     async (valorInvalido) => {
       const respuesta = await request(app)
-        .get('/productos')
+        .get('/productos').set('Authorization', acceso)
         .query({ cooperativaId: valorInvalido });
 
       expect(respuesta.status).toBe(400);
@@ -82,7 +86,7 @@ describe('GET /productos', () => {
 
   it('devuelve 400 cuando cooperativaId se envía repetido como array', async () => {
     const respuesta = await request(app)
-      .get('/productos')
+      .get('/productos').set('Authorization', acceso)
       .query({ cooperativaId: ['1', '2'] });
 
     expect(respuesta.status).toBe(400);
@@ -96,7 +100,7 @@ describe('GET /productos', () => {
     'devuelve 400 cuando pagina es inválida (%s)',
     async (paginaInvalida) => {
       const respuesta = await request(app)
-        .get('/productos')
+        .get('/productos').set('Authorization', acceso)
         .query({ cooperativaId: '1', pagina: paginaInvalida });
 
       expect(respuesta.status).toBe(400);
@@ -111,7 +115,7 @@ describe('GET /productos', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     queryMock.mockRejectedValueOnce(new Error('connection refused to postgres:5432'));
 
-    const respuesta = await request(app).get('/productos').query({ cooperativaId: '1' });
+    const respuesta = await request(app).get('/productos').set('Authorization', acceso).query({ cooperativaId: '1' });
 
     expect(respuesta.status).toBe(500);
     expect(respuesta.body).toEqual({ error: 'Error interno del servidor' });

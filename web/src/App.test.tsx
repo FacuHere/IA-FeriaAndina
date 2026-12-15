@@ -45,3 +45,39 @@ it('el comprador confirma diez unidades y ve el total del servidor', async () =>
   );
   expect(screen.queryByText('Guardar')).not.toBeInTheDocument();
 });
+
+it('explica una respuesta vacía y recupera el catálogo al actualizar', async () => {
+  const usuario = userEvent.setup();
+  let responderCatalogo = false;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (ruta: string) => {
+      if (ruta === '/sesion') {
+        return Response.json({
+          token: 'prueba',
+          rol: 'cooperativa',
+          cooperativaId: 1,
+        });
+      }
+      if (ruta === '/cooperativas')
+        return Response.json([{ id: 1, nombre: 'Valle' }]);
+      if (ruta.startsWith('/productos')) {
+        return responderCatalogo
+          ? Response.json([{ id: 3, nombre: 'Manta', precio: 100, stock: 10 }])
+          : new Response(null, { status: 502 });
+      }
+      return Response.json([]);
+    }),
+  );
+  render(<App />);
+  await usuario.type(screen.getByLabelText('Usuario'), 'valle');
+  await usuario.type(screen.getByLabelText('Clave'), 'prueba');
+  await usuario.click(screen.getByText('Entrar'));
+  expect(
+    await screen.findByText('No pudimos cargar los datos. Intentá nuevamente.'),
+  ).toBeInTheDocument();
+  responderCatalogo = true;
+  await usuario.click(screen.getByText('Actualizar'));
+  expect(await screen.findByText('Manta')).toBeInTheDocument();
+  expect(screen.getByRole('status')).toBeEmptyDOMElement();
+});

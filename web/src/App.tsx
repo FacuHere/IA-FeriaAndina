@@ -43,13 +43,25 @@ export function App() {
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
+    }).catch(() => {
+      throw Error('No pudimos conectarnos. Intentá nuevamente.');
     });
-    const datos = r.status === 204 ? null : await r.json();
+    if (r.status === 401 && token) salir();
+    if (r.status === 204) return null as T;
+    const datos: unknown = await r.json().catch(() => {
+      throw Error('No pudimos cargar los datos. Intentá nuevamente.');
+    });
     if (!r.ok) {
-      if (r.status === 401 && token) salir();
-      throw Error(datos.error || 'Revisá los datos');
+      const mensaje =
+        typeof datos === 'object' &&
+        datos !== null &&
+        'error' in datos &&
+        typeof datos.error === 'string'
+          ? datos.error
+          : 'Revisá los datos';
+      throw Error(mensaje);
     }
-    return datos;
+    return datos as T;
   }
   function salir() {
     entrar(null);
@@ -178,7 +190,13 @@ export function App() {
                 ))}
               </select>
             </label>
-            <button disabled={cargando} onClick={() => refrescar((n) => n + 1)}>
+            <button
+              disabled={cargando}
+              onClick={() => {
+                informar('');
+                refrescar((n) => n + 1);
+              }}
+            >
               Actualizar
             </button>
           </div>

@@ -28,6 +28,9 @@ const dinero = (n: number | string) =>
 const vacio = { id: 0, nombre: '', precio: 0, stock: 0 };
 export function App() {
   const [sesion, entrar] = useState<Sesion | null>(null);
+  const [registro, mostrarRegistro] = useState(false);
+  const [registrarCooperativa, elegirTipoCuenta] = useState(false);
+  const [usuarioRegistrado, recordarUsuario] = useState('');
   const [tiendas, listar] = useState<Tienda[]>([]);
   const [tienda, elegir] = useState(0);
   const [pagina, paginar] = useState(1);
@@ -180,10 +183,22 @@ export function App() {
         undefined,
         s.token,
       );
-      if (!opciones.length) throw Error('Cargá las cooperativas de la demo');
+      if (!opciones.length && s.rol === 'cooperativa')
+        throw Error('No encontramos una cooperativa para esta cuenta.');
       listar(opciones);
-      elegir(opciones[0].id);
+      elegir(opciones[0]?.id ?? 0);
       entrar(s);
+    });
+  }
+  function crearCuenta(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const datos = Object.fromEntries(new FormData(e.currentTarget));
+    void accion(async () => {
+      const cuenta = await api<{ usuario: string }>('/registro', 'POST', datos);
+      recordarUsuario(cuenta.usuario);
+      mostrarRegistro(false);
+      elegirTipoCuenta(false);
+      informar('Cuenta creada. Ingresá con tu usuario y clave.');
     });
   }
   return (
@@ -209,22 +224,56 @@ export function App() {
       </header>
       <div role="status">{aviso}</div>
       {!sesion ? (
-        <form className="acceso" onSubmit={login}>
-          <h2>Ingresá a la feria</h2>
+        <form key={registro ? 'registro' : 'ingreso'} className="acceso" onSubmit={registro ? crearCuenta : login}>
+          <h2>{registro ? 'Creá tu cuenta' : 'Ingresá a la feria'}</h2>
+          {registro && (
+            <label>
+              Tipo de cuenta
+              <select name="rol" value={registrarCooperativa ? 'cooperativa' : 'comprador'}
+                onChange={(e) => elegirTipoCuenta(e.target.value === 'cooperativa')}>
+                <option value="comprador">Comprador</option>
+                <option value="cooperativa">Cooperativa</option>
+              </select>
+            </label>
+          )}
+          {registro && registrarCooperativa && (
+            <label>
+              Nombre de la cooperativa
+              <input name="nombreCooperativa" maxLength={100} required />
+            </label>
+          )}
           <label>
             Usuario
-            <input name="usuario" autoComplete="username" required />
+            <input name="usuario" autoComplete="username" required
+              aria-describedby={registro ? 'ayuda-usuario' : undefined}
+              defaultValue={registro ? '' : usuarioRegistrado}
+              pattern={registro ? '[a-z0-9_]{3,32}' : undefined} />
           </label>
+          {registro && <small id="ayuda-usuario">De 3 a 32 letras minúsculas, números o guiones bajos.</small>}
           <label>
             Clave
             <input
               name="clave"
               type="password"
-              autoComplete="current-password"
+              aria-describedby={registro ? 'ayuda-clave' : undefined}
+              autoComplete={registro ? 'new-password' : 'current-password'}
+              minLength={registro ? 12 : undefined}
               required
             />
           </label>
-          <button disabled={cargando}>Entrar</button>
+          {registro && <small id="ayuda-clave">Usá al menos 12 caracteres.</small>}
+          <div className="acciones-acceso">
+            <button type="submit" disabled={cargando}>
+              {registro ? 'Registrar cuenta' : 'Entrar'}
+            </button>
+            <button type="button" className="accion-secundaria" disabled={cargando} onClick={() => {
+              mostrarRegistro(!registro);
+              elegirTipoCuenta(false);
+              informar('');
+            }}>
+              {registro ? 'Ya tengo una cuenta' : 'Crear cuenta'}
+            </button>
+          </div>
         </form>
       ) : (
         <>
@@ -233,7 +282,7 @@ export function App() {
               {admin ? 'Tu cooperativa' : 'Elegí una cooperativa'}
               <select
                 value={tienda}
-                disabled={admin || cargando}
+                disabled={admin || cargando || !tiendas.length}
                 onChange={(e) => {
                   if (carrito.length && !confirm('Al cambiar de cooperativa se vacía el carrito. ¿Continuar?')) return;
                   guardarCarrito([]);
@@ -243,6 +292,7 @@ export function App() {
                   catalogo([]);
                 }}
               >
+                {!tiendas.length && <option value={0}>Sin cooperativas disponibles</option>}
                 {tiendas.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.nombre}
@@ -252,10 +302,14 @@ export function App() {
             </label>
             <button
               disabled={cargando}
-              onClick={() => {
-                informar('');
-                refrescar((n) => n + 1);
-              }}
+              onClick={() =>
+                void accion(async () => {
+                  if (admin) return;
+                  const opciones = await api<Tienda[]>('/cooperativas');
+                  listar(opciones);
+                  if (!tienda && opciones.length) elegir(opciones[0].id);
+                })
+              }
             >
               Actualizar
             </button>
@@ -327,7 +381,7 @@ export function App() {
                     );
                     form.reset();
                     editar(vacio);
-                    informar('Producto guardado');
+                    informar(actual.id ? 'Cambios guardados' : 'Producto publicado en el catálogo');
                   });
                 }}
               >
@@ -362,7 +416,7 @@ export function App() {
                       required
                     />
                   </label>
-                  <button disabled={cargando}>Guardar</button>
+                  <button disabled={cargando}>{actual.id ? 'Guardar cambios' : 'Publicar'}</button>
                   {actual.id > 0 && (
                     <button type="button" onClick={() => editar(vacio)}>
                       Cancelar
@@ -395,9 +449,10 @@ export function App() {
                       Editar
                     </button>
                     <button
+                      className="accion-secundaria"
                       disabled={cargando}
                       onClick={() => {
-                        if (confirm('¿Archivar ' + p.nombre + '?'))
+                        if (confirm('¿Archivar «' + p.nombre + '»? Se retirará del catálogo y se conservarán sus pedidos y ventas.'))
                           void accion(async () => {
                             await api('/productos/' + p.id, 'DELETE');
                             editar(vacio);

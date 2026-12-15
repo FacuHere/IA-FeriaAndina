@@ -103,7 +103,19 @@ body {
   margin: 8vh auto;
   padding: 30px;
 }
-.acceso button,
+.acciones-acceso {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.feria button.accion-secundaria {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: #205346;
+}
+.feria button.accion-secundaria:hover:not(:disabled) {
+  background: #e9f1ed;
+}
 .feria article form button {
   width: 100%;
 }

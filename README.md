@@ -83,7 +83,7 @@ Se esperan 68 pruebas de API y 7 de web, sin omisiones. El script integracion ex
 
 Si ya tenés una base local de Feria Andina, volvé a aplicar
 `api/sql/schema.sql` antes de iniciar esta versión. El esquema agrega el
-detalle del carrito y el historial sin borrar pedidos, existencias ni ventas.
+detalle del carrito, el historial y las cuentas sin borrar pedidos, existencias ni ventas.
 Ejecutá este paso en la terminal que ya apunta a tu base de demo.
 
 ~~~powershell
@@ -93,6 +93,12 @@ Ejecutá este paso en la terminal que ya apunta a tu base de demo.
 Para probar el carrito, entrá como comprador, elegí una cooperativa y
 agregá dos productos con stock. Confirmá un solo pedido y abrí **Historial
 de compras**. Desde la cuenta de la cooperativa, prepará y entregá el pedido.
+
+Para probar el registro, elegí **Crear cuenta**. Una cuenta de comprador
+tiene su propio historial. Una cuenta de cooperativa crea un catálogo nuevo
+al que puede agregar productos desde **Publicar producto**. Entrá con la cuenta
+compradora y elegí esa cooperativa para ver el catálogo. El flujo está
+documentado en [Cuentas y acceso](docs/api-cuentas.md).
 En **Ventas por mes y producto** aparecerá el importe de cada artículo.
 
 En la misma terminal, configurar la base demo recién creada. Ejecutar datos-prueba.sql una sola vez sobre esa base vacía. Mantener PGCLIENTENCODING=UTF8 al importar para preservar acentos y eñes de los archivos SQL.
@@ -120,5 +126,5 @@ Abrir la dirección que imprime Vite. El backend escucha en el puerto 3000. Inic
 - El contrato HTTP está en docs/openapi.yaml.
 - CI ejecuta lint, tests, compilación y cobertura con PostgreSQL efímero por cada PR a main.
 - Configurar la protección de main y exigir el check pruebas para bloquear fusiones fallidas.
-- Las cuentas son fijas de demostración y las sesiones duran una hora en memoria. Las ventas se registran por mes de entrega. El MVP es local; antes de producción se requiere endurecer la autenticación y habilitar HTTPS.
+- Las cuentas registradas se guardan en PostgreSQL y conviven con las cuentas de demostración. Las sesiones duran una hora en memoria y se reinician con el servidor. Las ventas se registran por mes de entrega.
 - Pagos, seguimiento de envíos, notificaciones y app nativa quedan fuera del MVP.

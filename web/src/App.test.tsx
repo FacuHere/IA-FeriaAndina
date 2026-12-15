@@ -7,6 +7,32 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+it('registra una cooperativa y deja listo el ingreso con ese usuario', async () => {
+  const usuario = userEvent.setup();
+  const llamadas = vi.fn(async () =>
+    Response.json({ usuario: 'nueva_coop', rol: 'cooperativa', cooperativaId: 3 }, { status: 201 }),
+  );
+  vi.stubGlobal('fetch', llamadas);
+  render(<App />);
+  await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+  expect(screen.queryByLabelText('Nombre de la cooperativa')).not.toBeInTheDocument();
+  await usuario.selectOptions(screen.getByLabelText('Tipo de cuenta'), 'cooperativa');
+  await usuario.type(screen.getByLabelText('Nombre de la cooperativa'), 'Cooperativa Nueva');
+  await usuario.type(screen.getByLabelText('Usuario'), 'nueva_coop');
+  const clave = 'solo para esta prueba';
+  await usuario.type(screen.getByLabelText('Clave'), clave);
+  await usuario.click(screen.getByRole('button', { name: 'Registrar cuenta' }));
+  expect(await screen.findByText('Cuenta creada. Ingresá con tu usuario y clave.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Usuario')).toHaveValue('nueva_coop');
+  expect(screen.getByLabelText('Clave')).toHaveValue('');
+  expect(llamadas).toHaveBeenCalledWith('/registro', expect.objectContaining({
+    method: 'POST',
+    body: JSON.stringify({
+      rol: 'cooperativa', nombreCooperativa: 'Cooperativa Nueva', usuario: 'nueva_coop', clave,
+    }),
+  }));
+});
 it('el comprador agrega unidades al carrito, confirma y ve el total del servidor', async () => {
   const usuario = userEvent.setup();
   const llamadas = vi.fn(async (ruta: string) => {

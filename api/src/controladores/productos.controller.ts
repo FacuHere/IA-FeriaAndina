@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { listarProductosPorCooperativa } from '../servicios/productos.service.ts';
+import { listarProductosPorCooperativa, listarTecnicasPorCooperativa } from '../servicios/productos.service.ts';
 import type { ConsultaProductosLocals } from '../validaciones/productos.validaciones.ts';
 
 /**
@@ -12,11 +12,23 @@ export async function listarProductos(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { cooperativaId, pagina } = res.locals;
+    const { cooperativaId, pagina, tecnica } = res.locals;
 
-    const productos = await listarProductosPorCooperativa(cooperativaId, pagina);
+    const productos = await listarProductosPorCooperativa(cooperativaId, pagina, tecnica);
     res.json(productos);
   } catch (err) {
     next(err);
+  }
+}
+
+export async function listarTecnicas(
+  _req: Request,
+  res: Response<unknown, ConsultaProductosLocals>,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    res.json(await listarTecnicasPorCooperativa(res.locals.cooperativaId));
+  } catch (error) {
+    next(error);
   }
 }

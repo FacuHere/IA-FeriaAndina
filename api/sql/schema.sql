@@ -46,6 +46,8 @@ CREATE INDEX IF NOT EXISTS idx_pedido_cooperativa_id
   ON pedido (cooperativa_id, id);
 
 ALTER TABLE producto ADD COLUMN IF NOT EXISTS activo boolean NOT NULL DEFAULT true;
+ALTER TABLE producto ADD COLUMN IF NOT EXISTS tecnica text
+  CHECK (tecnica IS NULL OR char_length(btrim(tecnica)) BETWEEN 1 AND 80);
 ALTER TABLE pedido ADD COLUMN IF NOT EXISTS estado text NOT NULL DEFAULT 'recibido'
   CHECK (estado IN ('recibido','preparado','entregado'));
 ALTER TABLE pedido ADD COLUMN IF NOT EXISTS entregado_en timestamptz;

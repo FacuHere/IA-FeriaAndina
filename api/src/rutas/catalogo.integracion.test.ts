@@ -23,8 +23,8 @@ it.skipIf(!esPrueba)('separa cooperativas y pagina 21 productos sin repetir fila
     for (let i = 0; i < 22; i++) {
       const ajeno = i === 1;
       const fila = await pool.query<{ id: number }>(
-        'INSERT INTO producto (cooperativa_id,nombre,precio,stock) VALUES ($1,$2,$3,$4) RETURNING id',
-        [ajeno ? ids[1] : ids[0], 'Artículo ' + i, 20, 1]);
+        'INSERT INTO producto (cooperativa_id,nombre,precio,stock,tecnica) VALUES ($1,$2,$3,$4,$5) RETURNING id',
+        [ajeno ? ids[1] : ids[0], 'Artículo ' + i, 20, 1, ajeno ? 'Cerámica' : i === 21 ? 'Telar' : null]);
       if (!ajeno) esperados.push(fila.rows[0].id);
     }
     for (const pagina of [1, 2, 3]) {
@@ -32,6 +32,12 @@ it.skipIf(!esPrueba)('separa cooperativas y pagina 21 productos sin repetir fila
       expect(respuesta.body.map((producto: { id: number }) => producto.id))
         .toEqual(esperados.slice((pagina - 1) * 20, pagina * 20));
     }
+    const tecnicas = await request(app).get('/tecnicas').set('Authorization', acceso)
+      .query({ cooperativaId: ids[0] }).expect(200);
+    expect(tecnicas.body).toEqual(['Telar']);
+    const filtrado = await request(app).get('/productos').set('Authorization', acceso)
+      .query({ cooperativaId: ids[0], tecnica: 'telar', pagina: 1 }).expect(200);
+    expect(filtrado.body).toMatchObject([{ id: esperados.at(-1), tecnica: 'Telar' }]);
   } finally {
     await pool.query('DELETE FROM producto WHERE cooperativa_id = ANY($1)', [ids]);
     await pool.query('DELETE FROM cooperativa WHERE id = ANY($1)', [ids]);

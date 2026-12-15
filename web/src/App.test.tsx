@@ -45,7 +45,12 @@ it('el comprador agrega unidades al carrito, confirma y ve el total del servidor
             ? { id: 7, total: 900 }
             : ruta === '/mis-pedidos'
               ? []
-              : [{ id: 3, nombre: 'Manta', precio: 100, stock: 10 }];
+              : ruta.startsWith('/tecnicas')
+                ? ['Telar']
+                : [
+                    { id: 3, nombre: 'Manta', precio: 100, stock: 10, tecnica: 'Telar' },
+                    { id: 4, nombre: 'Poncho', precio: 250, stock: 0, tecnica: 'Telar' },
+                  ];
     return Response.json(datos);
   });
   vi.stubGlobal('fetch', llamadas);
@@ -57,6 +62,12 @@ it('el comprador agrega unidades al carrito, confirma y ve el total del servidor
   await usuario.type(screen.getByLabelText('Usuario'), 'comprador');
   await usuario.type(screen.getByLabelText('Clave'), 'prueba');
   await usuario.click(screen.getByText('Entrar'));
+  await screen.findByRole('option', { name: 'Telar' });
+  await usuario.selectOptions(screen.getByLabelText('Filtrar por técnica'), 'Telar');
+  expect(await screen.findByText('Sin stock')).toBeInTheDocument();
+  expect(llamadas).toHaveBeenCalledWith(
+    '/productos?cooperativaId=1&pagina=1&tecnica=Telar', expect.any(Object),
+  );
   const cantidad = await screen.findByLabelText('Cantidad');
   await usuario.clear(cantidad);
   await usuario.type(cantidad, '10');

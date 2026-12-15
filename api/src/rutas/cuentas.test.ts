@@ -49,8 +49,13 @@ it.skipIf(!process.env.PGDATABASE?.endsWith('_test'))(
       const propias = await api.get('/cooperativas').set('Authorization', tokenVendedor).expect(200);
       expect(propias.body).toEqual([{ id: cooperativaId, nombre }]);
       await api.get('/productos?cooperativaId=1').set('Authorization', tokenVendedor).expect(403);
+      await api.get('/tecnicas?cooperativaId=1').set('Authorization', tokenVendedor).expect(403);
       const producto = await api.post('/productos').set('Authorization', tokenVendedor)
-        .send({ nombre: 'Manta de prueba', precio: 100, stock: 2 }).expect(201);
+        .send({ nombre: 'Manta de prueba', precio: 100, stock: 5, tecnica: ' Telar ' }).expect(201);
+      expect(producto.body.tecnica).toBe('Telar');
+      const edicion = await api.put('/productos/' + producto.body.id).set('Authorization', tokenVendedor)
+        .send({ nombre: 'Manta de prueba', precio: 100, stock: 5 }).expect(200);
+      expect(edicion.body.tecnica).toBe('Telar');
 
       for (const usuario of [comprador, otro]) {
         await api.post('/registro').send({ usuario, clave, rol: 'comprador' }).expect(201);
@@ -59,8 +64,9 @@ it.skipIf(!process.env.PGDATABASE?.endsWith('_test'))(
       const tokenOtro = await ingresar(otro);
       const todas = await api.get('/cooperativas').set('Authorization', tokenComprador).expect(200);
       expect(todas.body).toContainEqual({ id: cooperativaId, nombre });
-      const pedido = await api.post('/pedidos').set('Authorization', tokenComprador)
+      const ordenar = () => api.post('/pedidos').set('Authorization', tokenComprador)
         .send({ cooperativaId, items: [{ productoId: producto.body.id, cantidad: 1 }] }).expect(201);
+      const pedido = await ordenar();
       const historial = await api.get('/mis-pedidos').set('Authorization', tokenComprador).expect(200);
       const ajeno = await api.get('/mis-pedidos').set('Authorization', tokenOtro).expect(200);
       expect(historial.body).toMatchObject([{ id: pedido.body.id, total: 100 }]);
@@ -77,6 +83,24 @@ it.skipIf(!process.env.PGDATABASE?.endsWith('_test'))(
       expect((await catalogo(tokenComprador)).body).toEqual([nuevo.body]);
       const compras = await api.get('/mis-pedidos').set('Authorization', tokenComprador).expect(200);
       expect(compras.body).toMatchObject([{ id: pedido.body.id, total: 100 }]);
+
+      const otroPedido = () => api.post('/pedidos').set('Authorization', tokenComprador)
+        .send({ cooperativaId, items: [{ productoId: nuevo.body.id, cantidad: 1 }] }).expect(201);
+      const preparado = await otroPedido();
+      const anterior = await otroPedido();
+      await api.patch('/pedidos/' + preparado.body.id).set('Authorization', tokenVendedor)
+        .send({ estado: 'preparado' }).expect(200);
+      await pool.query("UPDATE pedido SET creado_en = now() - interval '2 days' WHERE id = $1", [anterior.body.id]);
+      const pedidos = (periodo: string) => api.get('/pedidos').set('Authorization', tokenVendedor).query({ periodo });
+      await pedidos('ayer').expect(400);
+      const hoy = await pedidos('hoy').expect(200);
+      expect(hoy.body).toMatchObject([
+        { id: pedido.body.id, estado: 'recibido' },
+        { id: preparado.body.id, estado: 'preparado' },
+      ]);
+      const todosPedidos = await pedidos('todos').expect(200);
+      expect(todosPedidos.body).toHaveLength(3);
+      expect(todosPedidos.body[0].id).toBe(anterior.body.id);
     } finally {
       await pool.query('DELETE FROM cuenta WHERE usuario = ANY($1)', [[vendedor, comprador, otro]]);
       if (cooperativaId !== undefined) {

@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 export interface ConsultaProductosLocals {
   cooperativaId: number;
   pagina: number;
+  tecnica: string | null;
 }
 
 function parsearEnteroPositivo(valor: unknown): number | null {
@@ -50,6 +51,13 @@ export function validarConsultaProductos(
 
   res.locals.cooperativaId = cooperativaId;
   res.locals.pagina = pagina;
+  const { tecnica } = req.query;
+  if (tecnica !== undefined &&
+    (typeof tecnica !== 'string' || !tecnica.trim() || tecnica.trim().length > 80 || tecnica.includes('\0'))) {
+    res.status(400).json({ error: 'La técnica debe tener entre 1 y 80 caracteres' });
+    return;
+  }
+  res.locals.tecnica = typeof tecnica === 'string' ? tecnica.trim() : null;
 
   next();
 }

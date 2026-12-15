@@ -84,6 +84,7 @@ Se esperan 68 pruebas de API y 7 de web, sin omisiones. El script integracion ex
 Si ya tenés una base local de Feria Andina, volvé a aplicar
 `api/sql/schema.sql` antes de iniciar esta versión. El esquema agrega el
 detalle del carrito, el historial y las cuentas sin borrar pedidos, existencias ni ventas.
+El esquema también agrega el campo opcional de técnica a los productos existentes.
 Ejecutá este paso en la terminal que ya apunta a tu base de demo.
 
 ~~~powershell
@@ -99,6 +100,11 @@ tiene su propio historial. Una cuenta de cooperativa crea un catálogo nuevo
 al que puede agregar productos desde **Publicar producto**. Entrá con la cuenta
 compradora y elegí esa cooperativa para ver el catálogo. El flujo está
 documentado en [Cuentas y acceso](docs/api-cuentas.md).
+
+Al publicar o editar un producto, indicá su técnica para que aparezca como
+opción en el filtro del catálogo. Los productos sin técnica aparecen al elegir
+**Todas las técnicas**. En **Pedidos**, la cooperativa puede alternar entre
+**Hoy**, con los pedidos recibidos primero, y **Todos los pedidos**.
 En **Ventas por mes y producto** aparecerá el importe de cada artículo.
 
 En la misma terminal, configurar la base demo recién creada. Ejecutar datos-prueba.sql una sola vez sobre esa base vacía. Mantener PGCLIENTENCODING=UTF8 al importar para preservar acentos y eñes de los archivos SQL.

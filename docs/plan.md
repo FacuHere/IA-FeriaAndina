@@ -16,11 +16,11 @@ La IA ayudó a traducir RF1-RF5 a historias. Se priorizaron autenticación, prod
 
 | # | Historia (link al issue) | Estimación | Responsable | Sprint |
 |---|---|---|---|---|
-| RF1 | Como cooperativa o comprador, quiero iniciar sesión para acceder a las operaciones de mi rol. Issue pendiente de crear. | M | Sergio | 2 |
-| RF2 | Como cooperativa, quiero publicar, editar y archivar productos con stock para mantener mi catálogo. Issue pendiente de crear. | M | Sergio | 1-2 |
-| RF3 | Como comprador, quiero confirmar un pedido de un producto y una cantidad para obtener el precio correspondiente al stock disponible. Issue pendiente de crear. | L | Sergio | 1-2 |
-| RF4 | Como cooperativa, quiero avanzar el estado de mis pedidos para organizar preparación y entrega. Issue pendiente de crear. | M | Sergio | 2 |
-| RF5 | Como cooperativa, quiero consultar las ventas por producto y mes para saber qué se vendió. Issue pendiente de crear. | M | Sergio | 2 |
+| RF1 | Como cooperativa o comprador, quiero iniciar sesión para acceder a las operaciones de mi rol.  [Issue #3](https://github.com/KROMA-networking/IA-FeriaAndina/issues/3). | M | Sergio | 2 |
+| RF2 | Como cooperativa, quiero publicar, editar y archivar productos con stock para mantener mi catálogo.  [Issue #4](https://github.com/KROMA-networking/IA-FeriaAndina/issues/4). | M | Sergio | 1-2 |
+| RF3 | Como comprador, quiero confirmar un pedido de un producto y una cantidad para obtener el precio correspondiente al stock disponible.  [Issue #5](https://github.com/KROMA-networking/IA-FeriaAndina/issues/5). | L | Sergio | 1-2 |
+| RF4 | Como cooperativa, quiero avanzar el estado de mis pedidos para organizar preparación y entrega.  [Issue #6](https://github.com/KROMA-networking/IA-FeriaAndina/issues/6). | M | Sergio | 2 |
+| RF5 | Como cooperativa, quiero consultar las ventas por producto y mes para saber qué se vendió.  [Issue #7](https://github.com/KROMA-networking/IA-FeriaAndina/issues/7). | M | Sergio | 2 |
 
 ### Criterios de aceptación de las historias (texto para los issues)
 
@@ -64,7 +64,7 @@ La IA ayudó a traducir RF1-RF5 a historias. Se priorizaron autenticación, prod
 
 ## Tablero
 
-Pendiente de crear GitHub Project y vincular los cinco issues. Columnas: Por hacer, En curso, En revisión, Hecho. Las historias se encuentran implementadas y probadas localmente; pasar a Hecho después del PR, CI en verde y cierre del issue. Activar el workflow automático que actualiza Status al cerrar un issue.
+Se crearon los cinco issues #3 a #7. Pendiente de vincularlos a GitHub Project. Columnas: Por hacer, En curso, En revisión, Hecho. Las historias se encuentran implementadas y probadas localmente; pasar a Hecho después del PR, CI en verde y cierre del issue. Activar el workflow automático que actualiza Status al cerrar un issue.
 
 ## Riesgos y cómo los manejamos
 

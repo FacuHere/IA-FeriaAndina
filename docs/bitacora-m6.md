@@ -30,7 +30,7 @@
 
 La versión es para demostración local. No hay registro, recuperación de claves, persistencia de sesiones tras reiniciar ni historial del comprador. Al recargar la pestaña hay que volver a entrar. Los nombres de productos en ventas son los actuales. El panel suma solo entregados. La rama main conserva la protección configurada en M5. El PR del M6 todavía está pendiente. Para usar fuera de la demo se requiere una revisión de autenticación y despliegue. No se atribuyen roles ni aportes de equipo sin evidencia.
 
-Faltan cotejar la plantilla y rúbrica de Entrega, confirmar modalidad con el mentor, validar en celular y completar la demo evaluada.
+Se recibió la rúbrica de Entrega y Sergio confirmó autorización del mentor para entrega individual. Pendientes: validar en celular, publicar M6 y completar la demo evaluada. Consultar [plan](plan.md), [bitácora de decisiones](bitacora.md), [impacto](impacto.md) y [cheatsheet](cheatsheet.md).
 
 ## Verificación de la versión integrada 2.0.0
 

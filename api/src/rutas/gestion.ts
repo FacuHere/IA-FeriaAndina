@@ -1,6 +1,9 @@
 import { Router, type RequestHandler, type Response } from 'express';
 import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { pool } from '../servicios/db.ts';
+import { crearCuenta } from '../controladores/cuentas.controller.ts';
+import { autenticarCuenta } from '../servicios/cuentas.service.ts';
+import { usuariosDemo, usuarioValido, validarRegistro } from '../validaciones/cuentas.validaciones.ts';
 
 type Sesion = {
   usuario: string;
@@ -9,11 +12,6 @@ type Sesion = {
   vence: number;
 };
 const sesiones = new Map<string, Sesion>();
-const usuarios = new Map<string, [string, number | null]>([
-  ['comprador', ['CLAVE_COMPRADOR', null]],
-  ['valle', ['CLAVE_VALLE', 1]],
-  ['puna', ['CLAVE_PUNA', 2]],
-]);
 const resumen = (texto: string) => createHash('sha256').update(texto).digest();
 const fallo = (res: Response, codigo: number, error: string) => {
   res.status(codigo).json({ error });
@@ -22,21 +20,32 @@ const entero = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 2147483647;
 export const gestion = Router();
 
-gestion.post('/sesion', (req, res) => {
+gestion.post('/registro', validarRegistro, crearCuenta);
+
+gestion.post('/sesion', async (req, res, next) => {
   const { usuario, clave } = req.body ?? {};
   if (typeof usuario !== 'string' || typeof clave !== 'string')
     return fallo(res, 400, 'Completá usuario y clave');
-  const cuenta = usuarios.get(usuario);
-  const esperada = cuenta && process.env[cuenta[0]];
-  if (
-    !cuenta ||
-    !esperada ||
-    esperada.length < 12 ||
-    !timingSafeEqual(resumen(clave), resumen(esperada))
-  )
-    return fallo(res, 401, 'Credenciales inválidas');
+  let cooperativaId: number | null;
+  const demo = usuariosDemo.get(usuario);
+  if (demo) {
+    const esperada = process.env[demo[0]];
+    if (!esperada || esperada.length < 12 || !timingSafeEqual(resumen(clave), resumen(esperada)))
+      return fallo(res, 401, 'Credenciales inválidas');
+    cooperativaId = demo[1];
+  } else {
+    if (!usuarioValido(usuario) || clave.length < 12 || Buffer.byteLength(clave) > 128)
+      return fallo(res, 401, 'Credenciales inválidas');
+    try {
+      const cuenta = await autenticarCuenta(usuario, clave);
+      if (!cuenta) return fallo(res, 401, 'Credenciales inválidas');
+      cooperativaId = cuenta.cooperativaId;
+    } catch (error) {
+      next(error);
+      return;
+    }
+  }
   const token = randomBytes(32).toString('hex');
-  const cooperativaId = cuenta[1];
   const rol = cooperativaId === null ? 'comprador' : 'cooperativa';
   for (const [k, v] of sesiones) if (v.vence <= Date.now()) sesiones.delete(k);
   sesiones.set(token, { usuario, rol, cooperativaId, vence: Date.now() + 3600000 });

@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '^/(productos|pedidos|mis-pedidos|ventas|cooperativas|sesion)(/|[?]|$)': {
+      '^/(productos|pedidos|mis-pedidos|ventas|cooperativas|sesion|registro)(/|[?]|$)': {
         target: 'http://127.0.0.1:3000',
         changeOrigin: true,
       },

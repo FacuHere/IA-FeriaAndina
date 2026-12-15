@@ -7,6 +7,64 @@ import { pool } from '../servicios/db.ts';
 afterAll(async () => {
   await pool.end();
 });
+
+it.skipIf(!process.env.PGDATABASE?.endsWith('_test'))(
+  'confirma un carrito, conserva el stock ante un fallo y registra ventas por producto',
+  async () => {
+    await pool.query(
+      "INSERT INTO cooperativa(id,nombre) VALUES (1,'Valle'),(2,'Puna') ON CONFLICT DO NOTHING",
+    );
+    const [vendedor, otroVendedor, comprador] = await Promise.all(
+      ['valle', 'puna', 'comprador'].map(ingreso),
+    );
+    const api = request(app);
+    const alta = (token: string, nombre: string, stock: number) => api
+      .post('/productos').set('Authorization', token)
+      .send({ nombre, precio: 100, stock }).expect(201);
+    const primera = (await alta(vendedor, 'Manta de carrito', 12)).body.id;
+    const segunda = (await alta(vendedor, 'Bolso de carrito', 5)).body.id;
+    const ajena = (await alta(otroVendedor, 'Producto de otra cooperativa', 5)).body.id;
+    const ids = [primera, segunda, ajena];
+    let pedidoId: number | undefined;
+    const ordenar = (segundo: number, cantidad: number) => api
+      .post('/pedidos').set('Authorization', comprador).send({
+        cooperativaId: 1,
+        items: [{ productoId: primera, cantidad: 10 }, { productoId: segundo, cantidad }],
+      });
+    try {
+      await ordenar(primera, 1).expect(400);
+      await ordenar(ajena, 1).expect(404);
+      await ordenar(segunda, 6).expect(409);
+      const saldo = await pool.query('SELECT stock FROM producto WHERE id = $1', [primera]);
+      expect(saldo.rows[0].stock).toBe(12);
+      const resultado = await ordenar(segunda, 2).expect(201);
+      pedidoId = resultado.body.id;
+      expect(resultado.body).toMatchObject({ cantidad: 12, subtotal: 1200, descuento: 100, total: 1100 });
+      const saldos = await pool.query('SELECT stock FROM producto WHERE id = ANY($1) ORDER BY id', [[primera, segunda]]);
+      expect(saldos.rows).toEqual([{ stock: 2 }, { stock: 3 }]);
+      await api.get('/mis-pedidos').expect(401);
+      await api.get('/mis-pedidos').set('Authorization', vendedor).expect(403);
+      const historial = await api.get('/mis-pedidos').set('Authorization', comprador).expect(200);
+      expect(historial.body).toEqual(expect.arrayContaining([expect.objectContaining({
+        id: pedidoId, estado: 'recibido', total: 1100,
+        items: [
+          { productoId: primera, nombre: 'Manta de carrito', total: 900, cantidad: 10 },
+          { productoId: segunda, nombre: 'Bolso de carrito', total: 200, cantidad: 2 },
+        ],
+      })]));
+      for (const estado of ['preparado', 'entregado'])
+        await api.patch('/pedidos/' + pedidoId).set('Authorization', vendedor).send({ estado }).expect(200);
+      const ventas = await api.get('/ventas').set('Authorization', vendedor).expect(200);
+      expect(ventas.body).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: primera, unidades: '10', total: '900' }),
+        expect.objectContaining({ id: segunda, unidades: '2', total: '200' }),
+      ]));
+    } finally {
+      if (pedidoId !== undefined) await pool.query('DELETE FROM pedido WHERE id=$1', [pedidoId]);
+      await pool.query('DELETE FROM producto WHERE id=ANY($1)', [ids]);
+    }
+  },
+);
 it('exige login y permite cerrar sesión', async () => {
   await request(app).get('/ventas').expect(401);
   const token = await ingreso();

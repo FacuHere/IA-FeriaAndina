@@ -1,9 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
+import type { ItemPedido } from '../servicios/pedidos.service.ts';
 
 export interface PedidoBodyLocals {
+  sesion: { usuario: string };
   cooperativaId: number;
-  productoId: number;
-  cantidad: number;
+  items: ItemPedido[];
 }
 
 export const MAX_ENTERO_POSTGRES = 2_147_483_647;
@@ -50,6 +51,33 @@ export function validarCrearPedido(
     return;
   }
 
+  if (Object.prototype.hasOwnProperty.call(req.body, 'items')) {
+    const entrada: unknown = req.body.items;
+    if (!Array.isArray(entrada) || entrada.length < 1 || entrada.length > 20) {
+      res.status(400).json({ error: 'Incluí de 1 a 20 productos por pedido' });
+      return;
+    }
+    const items: ItemPedido[] = [];
+    const productos = new Set<number>();
+    for (const dato of entrada as unknown[]) {
+      if (!dato || typeof dato !== 'object' || Array.isArray(dato)) {
+        res.status(400).json({ error: 'Revisá los productos del pedido' });
+        return;
+      }
+      const productoId = leerEnteroPositivoDeObjeto(dato, 'productoId');
+      const cantidad = leerEnteroPositivoDeObjeto(dato, 'cantidad');
+      if (productoId === null || cantidad === null || productos.has(productoId)) {
+        res.status(400).json({ error: 'Usá productos distintos y cantidades enteras positivas' });
+        return;
+      }
+      productos.add(productoId);
+      items.push({ productoId, cantidad });
+    }
+    res.locals.cooperativaId = cooperativaId;
+    res.locals.items = items;
+    next();
+    return;
+  }
   const productoId = leerEnteroPositivoDeObjeto(req.body, 'productoId');
   if (productoId === null) {
     res.status(400).json({
@@ -67,8 +95,7 @@ export function validarCrearPedido(
   }
 
   res.locals.cooperativaId = cooperativaId;
-  res.locals.productoId = productoId;
-  res.locals.cantidad = cantidad;
+  res.locals.items = [{ productoId, cantidad }];
 
   next();
 }

@@ -12,8 +12,8 @@ export async function crearPedidoHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { cooperativaId, productoId, cantidad } = res.locals;
-    const resultado = await crearPedido({ cooperativaId, productoId, cantidad });
+    const { cooperativaId, items, sesion } = res.locals;
+    const resultado = await crearPedido({ cooperativaId, items, compradorUsuario: sesion.usuario });
 
     if (resultado.estado === 'no_encontrado') {
       res.status(404).json({
@@ -29,6 +29,10 @@ export async function crearPedidoHandler(
       return;
     }
 
+    if (resultado.estado === 'limite_excedido') {
+      res.status(400).json({ error: 'El importe o la cantidad supera el límite del pedido' });
+      return;
+    }
     res.status(201).json(resultado.pedido);
   } catch (err) {
     next(err);

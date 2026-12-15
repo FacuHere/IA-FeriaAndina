@@ -3,6 +3,7 @@ import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { pool } from '../servicios/db.ts';
 
 type Sesion = {
+  usuario: string;
   rol: 'comprador' | 'cooperativa';
   cooperativaId: number | null;
   vence: number;
@@ -38,7 +39,7 @@ gestion.post('/sesion', (req, res) => {
   const cooperativaId = cuenta[1];
   const rol = cooperativaId === null ? 'comprador' : 'cooperativa';
   for (const [k, v] of sesiones) if (v.vence <= Date.now()) sesiones.delete(k);
-  sesiones.set(token, { rol, cooperativaId, vence: Date.now() + 3600000 });
+  sesiones.set(token, { usuario, rol, cooperativaId, vence: Date.now() + 3600000 });
   res.set('Cache-Control', 'no-store').json({ token, rol, cooperativaId });
 });
 
@@ -148,13 +149,32 @@ gestion.get(
     res.json(
       (
         await pool.query(
-          `SELECT p.id,a.nombre,p.cantidad,p.total,p.estado FROM pedido p
-    JOIN producto a ON a.id=p.producto_id AND a.cooperativa_id=p.cooperativa_id
-    WHERE p.cooperativa_id=$1 ORDER BY p.id DESC`,
+          `SELECT p.id, string_agg(d.nombre, ', ' ORDER BY d.producto_id) AS nombre,
+    p.cantidad,p.total,p.estado FROM pedido p
+    JOIN detalle_pedido d ON d.pedido_id=p.id
+    WHERE p.cooperativa_id=$1 GROUP BY p.id ORDER BY p.id DESC`,
           [propia],
         )
       ).rows,
     );
+  }),
+);
+gestion.get(
+  '/mis-pedidos',
+  soloComprador,
+  ejecutar(async (_req, res) => {
+    const sesion: Sesion = res.locals.sesion;
+    const resultado = await pool.query(
+      `SELECT p.id, c.nombre AS cooperativa, p.creado_en AS "creadoEn", p.estado, p.total,
+       json_agg(json_build_object('productoId', d.producto_id, 'nombre', d.nombre,
+         'cantidad', d.cantidad, 'total', d.total) ORDER BY d.producto_id) AS items
+       FROM pedido p JOIN cooperativa c ON c.id = p.cooperativa_id
+       JOIN detalle_pedido d ON d.pedido_id = p.id
+       WHERE p.comprador_usuario = $1
+       GROUP BY p.id, c.nombre ORDER BY p.id DESC LIMIT 50`,
+      [sesion.usuario],
+    );
+    res.set('Cache-Control', 'no-store').json(resultado.rows);
   }),
 );
 gestion.patch(
@@ -186,10 +206,11 @@ gestion.get(
       (
         await pool.query(
           `SELECT a.id,a.nombre,to_char(p.entregado_en AT TIME ZONE 'America/Argentina/Jujuy','YYYY-MM') AS mes,
-    sum(p.cantidad)::text AS unidades,sum(p.total)::text AS total
-    FROM pedido p JOIN producto a ON a.id=p.producto_id AND a.cooperativa_id=p.cooperativa_id
+    sum(d.cantidad)::text AS unidades,sum(d.total)::text AS total
+    FROM pedido p JOIN detalle_pedido d ON d.pedido_id=p.id
+    JOIN producto a ON a.id=d.producto_id AND a.cooperativa_id=p.cooperativa_id
     WHERE p.cooperativa_id=$1 AND p.estado='entregado'
-    GROUP BY a.id,a.nombre,mes ORDER BY mes DESC, sum(p.total) DESC`,
+    GROUP BY a.id,a.nombre,mes ORDER BY mes DESC, sum(d.total) DESC`,
           [propia],
         )
       ).rows,

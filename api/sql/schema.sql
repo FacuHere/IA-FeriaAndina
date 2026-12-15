@@ -34,3 +34,23 @@ ALTER TABLE producto ADD COLUMN IF NOT EXISTS activo boolean NOT NULL DEFAULT tr
 ALTER TABLE pedido ADD COLUMN IF NOT EXISTS estado text NOT NULL DEFAULT 'recibido'
   CHECK (estado IN ('recibido','preparado','entregado'));
 ALTER TABLE pedido ADD COLUMN IF NOT EXISTS entregado_en timestamptz;
+ALTER TABLE pedido ADD COLUMN IF NOT EXISTS comprador_usuario text;
+
+CREATE INDEX IF NOT EXISTS idx_pedido_comprador
+  ON pedido (comprador_usuario, id DESC) WHERE comprador_usuario IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS pedido_item (
+  pedido_id INTEGER NOT NULL REFERENCES pedido(id) ON DELETE CASCADE,
+  producto_id INTEGER NOT NULL REFERENCES producto(id) ON DELETE RESTRICT,
+  nombre TEXT NOT NULL,
+  cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+  total INTEGER NOT NULL CHECK (total >= 0),
+  PRIMARY KEY (pedido_id, producto_id)
+);
+
+CREATE OR REPLACE VIEW detalle_pedido AS
+SELECT pedido_id, producto_id, nombre, cantidad, total FROM pedido_item
+UNION ALL
+SELECT p.id, p.producto_id, a.nombre, p.cantidad, p.total
+FROM pedido p JOIN producto a ON a.id = p.producto_id
+WHERE NOT EXISTS (SELECT 1 FROM pedido_item i WHERE i.pedido_id = p.id);

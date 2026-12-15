@@ -81,6 +81,20 @@ Se esperan 68 pruebas de API y 7 de web, sin omisiones. El script integracion ex
 
 ## Levantar la demo
 
+Si ya tenés una base local de Feria Andina, volvé a aplicar
+`api/sql/schema.sql` antes de iniciar esta versión. El esquema agrega el
+detalle del carrito y el historial sin borrar pedidos, existencias ni ventas.
+Ejecutá este paso en la terminal que ya apunta a tu base de demo.
+
+~~~powershell
+& "$pgbin\psql.exe" -v ON_ERROR_STOP=1 -f api/sql/schema.sql
+~~~
+
+Para probar el carrito, entrá como comprador, elegí una cooperativa y
+agregá dos productos con stock. Confirmá un solo pedido y abrí **Historial
+de compras**. Desde la cuenta de la cooperativa, prepará y entregá el pedido.
+En **Ventas por mes y producto** aparecerá el importe de cada artículo.
+
 En la misma terminal, configurar la base demo recién creada. Ejecutar datos-prueba.sql una sola vez sobre esa base vacía. Mantener PGCLIENTENCODING=UTF8 al importar para preservar acentos y eñes de los archivos SQL.
 
 ~~~powershell

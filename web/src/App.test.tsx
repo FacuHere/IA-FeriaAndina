@@ -7,7 +7,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-it('el comprador confirma diez unidades y ve el total del servidor', async () => {
+it('el comprador agrega unidades al carrito, confirma y ve el total del servidor', async () => {
   const usuario = userEvent.setup();
   const llamadas = vi.fn(async (ruta: string) => {
     const datos =
@@ -17,7 +17,9 @@ it('el comprador confirma diez unidades y ve el total del servidor', async () =>
           ? [{ id: 1, nombre: 'Valle' }]
           : ruta === '/pedidos'
             ? { id: 7, total: 900 }
-            : [{ id: 3, nombre: 'Manta', precio: 100, stock: 10 }];
+            : ruta === '/mis-pedidos'
+              ? []
+              : [{ id: 3, nombre: 'Manta', precio: 100, stock: 10 }];
     return Response.json(datos);
   });
   vi.stubGlobal('fetch', llamadas);
@@ -32,7 +34,8 @@ it('el comprador confirma diez unidades y ve el total del servidor', async () =>
   const cantidad = await screen.findByLabelText('Cantidad');
   await usuario.clear(cantidad);
   await usuario.type(cantidad, '10');
-  await usuario.click(screen.getByText('Pedir'));
+  await usuario.click(screen.getByText('Agregar al carrito'));
+  await usuario.click(screen.getByText('Confirmar pedido'));
   expect(
     await screen.findByText(/Pedido #7 confirmado.*900/),
   ).toBeInTheDocument();
@@ -40,7 +43,7 @@ it('el comprador confirma diez unidades y ve el total del servidor', async () =>
     '/pedidos',
     expect.objectContaining({
       method: 'POST',
-      body: JSON.stringify({ cooperativaId: 1, productoId: 3, cantidad: 10 }),
+      body: JSON.stringify({ cooperativaId: 1, items: [{ productoId: 3, cantidad: 10 }] }),
     }),
   );
   expect(screen.queryByText('Guardar')).not.toBeInTheDocument();

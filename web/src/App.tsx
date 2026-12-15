@@ -10,6 +10,15 @@ type Sesion = {
 type Tienda = { id: number; nombre: string };
 type Pedido = Tienda & { cantidad: number; total: number; estado: string };
 type Venta = Tienda & { mes: string; unidades: string; total: string };
+type ItemCarrito = Producto & { cantidad: number };
+type Compra = {
+  id: number;
+  cooperativa: string;
+  creadoEn: string;
+  estado: string;
+  total: number;
+  items: { productoId: number; nombre: string; cantidad: number; total: number }[];
+};
 const dinero = (n: number | string) =>
   Number(n).toLocaleString('es-AR', {
     style: 'currency',
@@ -25,6 +34,9 @@ export function App() {
   const [productos, catalogo] = useState<Producto[]>([]);
   const [pedidos, recibir] = useState<Pedido[]>([]);
   const [ventas, medir] = useState<Venta[]>([]);
+  const [carrito, guardarCarrito] = useState<ItemCarrito[]>([]);
+  const [historial, guardarHistorial] = useState<Compra[] | null>(null);
+  const [errorHistorial, informarErrorHistorial] = useState('');
   const [actual, editar] = useState<Producto>(vacio);
   const [aviso, informar] = useState('');
   const [cargando, esperar] = useState(false);
@@ -71,6 +83,9 @@ export function App() {
     catalogo([]);
     recibir([]);
     medir([]);
+    guardarCarrito([]);
+    guardarHistorial(null);
+    informarErrorHistorial('');
     editar(vacio);
     informar('');
   }
@@ -111,6 +126,49 @@ export function App() {
       vigente = false;
     };
   }, [sesion, tienda, pagina, revision]);
+  useEffect(() => {
+    if (sesion?.rol !== 'comprador') return;
+    let vigente = true;
+    informarErrorHistorial('');
+    api<Compra[]>('/mis-pedidos')
+      .then((compras) => {
+        if (vigente) guardarHistorial(compras);
+      })
+      .catch((e: Error) => {
+        if (vigente) informarErrorHistorial(e.message);
+      });
+    return () => { vigente = false; };
+  }, [sesion, revision]);
+
+  function agregarAlCarrito(producto: Producto, cantidad: number) {
+    const nuevaCantidad = (carrito.find((item) => item.id === producto.id)?.cantidad ?? 0) + cantidad;
+    if (!Number.isInteger(cantidad) || cantidad < 1 || nuevaCantidad > producto.stock) {
+      informar('Revisá la cantidad disponible.');
+      return;
+    }
+    if (!carrito.some((item) => item.id === producto.id) && carrito.length >= 20) {
+      informar('Podés sumar hasta 20 productos distintos por pedido.');
+      return;
+    }
+    informar('');
+    guardarCarrito((items) =>
+      items.some((item) => item.id === producto.id)
+        ? items.map((item) => item.id === producto.id ? { ...producto, cantidad: nuevaCantidad } : item)
+        : [...items, { ...producto, cantidad }],
+    );
+  }
+
+  function confirmarPedido() {
+    if (!carrito.length || cargando) return;
+    void accion(async () => {
+      const r = await api<Pedido>('/pedidos', 'POST', {
+        cooperativaId: tienda,
+        items: carrito.map(({ id, cantidad }) => ({ productoId: id, cantidad })),
+      });
+      guardarCarrito([]);
+      informar('Pedido #' + r.id + ' confirmado · ' + dinero(r.total));
+    });
+  }
   function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const datos = Object.fromEntries(new FormData(e.currentTarget));
@@ -177,6 +235,8 @@ export function App() {
                 value={tienda}
                 disabled={admin || cargando}
                 onChange={(e) => {
+                  if (carrito.length && !confirm('Al cambiar de cooperativa se vacía el carrito. ¿Continuar?')) return;
+                  guardarCarrito([]);
                   elegir(+e.target.value);
                   paginar(1);
                   informar('');
@@ -312,6 +372,8 @@ export function App() {
               </form>
             </>
           )}
+          <div className={admin ? undefined : 'mercado-comprador'}>
+          <div>
           <h2>Catálogo · Página {pagina}</h2>
           {!admin && (
             <p>10 % de descuento desde 10 unidades del mismo producto.</p>
@@ -354,37 +416,7 @@ export function App() {
                         const cantidad = Number(
                           new FormData(e.currentTarget).get('cantidad'),
                         );
-                        const subtotal = cantidad * p.precio;
-                        if (
-                          !confirm(
-                            '¿Confirmar ' +
-                              cantidad +
-                              ' × ' +
-                              p.nombre +
-                              ' por ' +
-                              dinero(
-                                subtotal -
-                                  (cantidad >= 10
-                                    ? Math.round(subtotal * 0.1)
-                                    : 0),
-                              ) +
-                              '?',
-                          )
-                        )
-                          return;
-                        void accion(async () => {
-                          const r = await api<Pedido>('/pedidos', 'POST', {
-                            cooperativaId: tienda,
-                            productoId: p.id,
-                            cantidad,
-                          });
-                          informar(
-                            'Pedido #' +
-                              r.id +
-                              ' confirmado · ' +
-                              dinero(r.total),
-                          );
-                        });
+                        agregarAlCarrito(p, cantidad);
                       }}
                     >
                       <label>
@@ -398,7 +430,7 @@ export function App() {
                           required
                         />
                       </label>
-                      <button disabled={cargando}>Pedir</button>
+                      <button disabled={cargando}>Agregar al carrito</button>
                     </form>
                   )
                 )}
@@ -420,6 +452,64 @@ export function App() {
               Siguiente
             </button>
           </footer>
+          </div>
+          {!admin && (
+            <aside className="carrito-compra" aria-label="Tu pedido">
+              <h2>Tu pedido</h2>
+              <p>{tiendas.find((t) => t.id === tienda)?.nombre}</p>
+              {!carrito.length && <p>Agregá productos del catálogo.</p>}
+              <ul>
+                {carrito.map((item) => (
+                  <li key={item.id}>
+                    <strong>{item.nombre}</strong>
+                    <div className="fila">
+                      <label>
+                        Unidades de {item.nombre}
+                        <input type="number" min={1} max={item.stock} value={item.cantidad}
+                          disabled={cargando}
+                          onChange={(e) => {
+                            const cantidad = e.currentTarget.valueAsNumber;
+                            if (Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= item.stock)
+                              guardarCarrito((items) => items.map((i) => i.id === item.id ? { ...i, cantidad } : i));
+                          }} />
+                      </label>
+                      <button type="button" disabled={cargando}
+                        aria-label={'Quitar ' + item.nombre}
+                        onClick={() => guardarCarrito((items) => items.filter((i) => i.id !== item.id))}>Quitar</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="fila"><b>Total estimado</b><strong>{dinero(carrito.reduce((total, item) => {
+                const subtotal = item.precio * item.cantidad;
+                return total + subtotal - (item.cantidad >= 10 ? Math.round(subtotal * 0.1) : 0);
+              }, 0))}</strong></p>
+              <button disabled={!carrito.length || cargando} onClick={confirmarPedido}>Confirmar pedido</button>
+            </aside>
+          )}
+          </div>
+          {!admin && (
+            <div aria-label="Historial de compras">
+              <h2>Historial de compras</h2>
+              {errorHistorial && <p>{errorHistorial}</p>}
+              {!errorHistorial && historial === null && <p>Cargando compras…</p>}
+              {historial?.length === 0 && <p>Todavía no hay compras.</p>}
+              {historial?.map((compra) => (
+                <article key={compra.id}>
+                  <div className="fila">
+                    <b>Pedido #{compra.id} · {compra.cooperativa}</b>
+                    <span>{compra.estado} · {new Date(compra.creadoEn).toLocaleDateString('es-AR')}</span>
+                  </div>
+                  <ul>
+                    {compra.items.map((item) => (
+                      <li key={item.productoId}>{item.cantidad} × {item.nombre} · {dinero(item.total)}</li>
+                    ))}
+                  </ul>
+                  <strong>Total {dinero(compra.total)}</strong>
+                </article>
+              ))}
+            </div>
+          )}
         </>
       )}
     </main>

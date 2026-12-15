@@ -64,7 +64,7 @@ La IA ayudó a traducir RF1-RF5 a historias. Se priorizaron autenticación, prod
 
 ## Tablero
 
-Se crearon los cinco issues #3 a #7. Pendiente de vincularlos a GitHub Project. Columnas: Por hacer, En curso, En revisión, Hecho. Las historias se encuentran implementadas y probadas localmente; pasar a Hecho después del PR, CI en verde y cierre del issue. Activar el workflow automático que actualiza Status al cerrar un issue.
+Se crearon los cinco issues #3 a #7 y se incorporaron al [tablero público Feria Andina - MVP](https://github.com/users/KROMA-networking/projects/1). Vista Board, columnas Todo, In Progress, In Review y Done. Los cinco items están en In Review porque se implementaron y probaron localmente. Se verificó el workflow Item closed activo (Status: Done). Después del PR, CI verde y cierre de los issues, deben pasar a Done.
 
 ## Riesgos y cómo los manejamos
 

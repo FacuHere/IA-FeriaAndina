@@ -2,6 +2,14 @@
 
 Documentación del endpoint para registrar pedidos de productos pertenecientes a una cooperativa.
 
+## Pedidos del día
+
+`GET /pedidos?periodo=hoy` devuelve los pedidos creados hoy en Jujuy para
+la cooperativa autenticada. Muestra primero los recibidos, después los preparados
+y al final los entregados. Dentro de cada estado aparecen primero los más recientes.
+`GET /pedidos?periodo=todos` conserva el listado completo ordenado por identificador
+descendente. Omitir `periodo` equivale a `todos`. Un período inválido devuelve 400.
+
 ## `POST /pedidos`
 
 ### Carrito multiproducto

@@ -34,6 +34,9 @@ export function App() {
   const [tiendas, listar] = useState<Tienda[]>([]);
   const [tienda, elegir] = useState(0);
   const [pagina, paginar] = useState(1);
+  const [tecnica, filtrarTecnica] = useState('');
+  const [tecnicas, listarTecnicas] = useState<string[]>([]);
+  const [periodo, elegirPeriodo] = useState('hoy');
   const [productos, catalogo] = useState<Producto[]>([]);
   const [pedidos, recibir] = useState<Pedido[]>([]);
   const [ventas, medir] = useState<Venta[]>([]);
@@ -83,6 +86,9 @@ export function App() {
     listar([]);
     elegir(0);
     paginar(1);
+    filtrarTecnica('');
+    listarTecnicas([]);
+    elegirPeriodo('hoy');
     catalogo([]);
     recibir([]);
     medir([]);
@@ -108,11 +114,11 @@ export function App() {
     if (!sesion || !tienda) return;
     let vigente = true;
     catalogo([]);
+    const consulta = new URLSearchParams({ cooperativaId: String(tienda), pagina: String(pagina) });
+    if (tecnica) consulta.set('tecnica', tecnica);
     Promise.all([
-      api<Producto[]>(
-        '/productos?cooperativaId=' + tienda + '&pagina=' + pagina,
-      ),
-      admin ? api<Pedido[]>('/pedidos') : [],
+      api<Producto[]>('/productos?' + consulta),
+      admin ? api<Pedido[]>('/pedidos?periodo=' + periodo) : [],
       admin ? api<Venta[]>('/ventas') : [],
     ])
       .then(([p, q, v]) => {
@@ -128,7 +134,19 @@ export function App() {
     return () => {
       vigente = false;
     };
-  }, [sesion, tienda, pagina, revision]);
+  }, [sesion, tienda, pagina, tecnica, periodo, revision]);
+  useEffect(() => {
+    if (sesion?.rol !== 'comprador' || !tienda) return;
+    let vigente = true;
+    api<string[]>('/tecnicas?cooperativaId=' + tienda)
+      .then((opciones) => {
+        if (vigente) listarTecnicas(opciones);
+      })
+      .catch((e: Error) => {
+        if (vigente) informar(e.message);
+      });
+    return () => { vigente = false; };
+  }, [sesion, tienda, revision]);
   useEffect(() => {
     if (sesion?.rol !== 'comprador') return;
     let vigente = true;
@@ -288,6 +306,8 @@ export function App() {
                   guardarCarrito([]);
                   elegir(+e.target.value);
                   paginar(1);
+                  filtrarTecnica('');
+                  listarTecnicas([]);
                   informar('');
                   catalogo([]);
                 }}
@@ -316,8 +336,20 @@ export function App() {
           </div>
           {admin && (
             <>
-              <h2>Pedidos</h2>
-              {!pedidos.length && <p>Todavía no hay pedidos.</p>}
+              <div className="fila">
+                <h2>Pedidos</h2>
+                <label>
+                  Período
+                  <select value={periodo} onChange={(e) => {
+                    recibir([]);
+                    elegirPeriodo(e.target.value);
+                  }}>
+                    <option value="hoy">Hoy</option>
+                    <option value="todos">Todos los pedidos</option>
+                  </select>
+                </label>
+              </div>
+              {!pedidos.length && <p>{periodo === 'hoy' ? 'Todavía no hay pedidos de hoy.' : 'Todavía no hay pedidos.'}</p>}
               {pedidos.map((p) => (
                 <article key={p.id} className="fila">
                   <div>
@@ -377,6 +409,7 @@ export function App() {
                         nombre: f.get('nombre'),
                         precio: Number(f.get('precio')),
                         stock: Number(f.get('stock')),
+                        tecnica: f.get('tecnica'),
                       },
                     );
                     form.reset();
@@ -416,6 +449,10 @@ export function App() {
                       required
                     />
                   </label>
+                  <label>
+                    Técnica (opcional)
+                    <input name="tecnica" maxLength={80} defaultValue={actual.tecnica ?? ''} />
+                  </label>
                   <button disabled={cargando}>{actual.id ? 'Guardar cambios' : 'Publicar'}</button>
                   {actual.id > 0 && (
                     <button type="button" onClick={() => editar(vacio)}>
@@ -430,13 +467,27 @@ export function App() {
           <div>
           <h2>Catálogo · Página {pagina}</h2>
           {!admin && (
-            <p>10 % de descuento desde 10 unidades del mismo producto.</p>
+            <>
+              <p>10 % de descuento desde 10 unidades del mismo producto.</p>
+              <label>
+                Filtrar por técnica
+                <select value={tecnica} disabled={!tienda} onChange={(e) => {
+                  filtrarTecnica(e.target.value);
+                  paginar(1);
+                }}>
+                  <option value="">Todas las técnicas</option>
+                  {tecnica && !tecnicas.includes(tecnica) && <option value={tecnica}>{tecnica}</option>}
+                  {tecnicas.map((opcion) => <option key={opcion}>{opcion}</option>)}
+                </select>
+              </label>
+            </>
           )}
           <section>
             {productos.map((p) => (
               <article key={p.id}>
-                <small>{p.stock ? p.stock + ' disponibles' : 'Agotado'}</small>
+                <small>{p.stock ? p.stock + ' disponibles' : 'Sin stock'}</small>
                 <h3>{p.nombre}</h3>
+                {p.tecnica && <p>{p.tecnica}</p>}
                 <strong>{dinero(p.precio)}</strong>
                 {admin ? (
                   <div className="fila">

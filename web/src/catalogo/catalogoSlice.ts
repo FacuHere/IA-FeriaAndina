@@ -5,6 +5,7 @@ export interface Producto {
   nombre: string;
   precio: number;
   stock: number;
+  tecnica?: string | null;
 }
 
 export type EstadoCarga = 'inactivo' | 'cargando' | 'exito' | 'error';

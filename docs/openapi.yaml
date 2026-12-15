@@ -48,6 +48,56 @@
         }
       }
     },
+    "/tecnicas": {
+      "get": {
+        "summary": "Técnicas de los productos activos de la cooperativa",
+        "parameters": [
+          {
+            "name": "cooperativaId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "description": "Entero positivo seguro. La cooperativa autenticada solo accede a su propio catálogo."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Técnicas disponibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identificador inválido"
+          },
+          "401": {
+            "description": "Sesión requerida"
+          },
+          "403": {
+            "description": "Cooperativa incorrecta"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        },
+        "security": [
+          {
+            "sesion": []
+          }
+        ]
+      }
+    },
     "/productos": {
       "get": {
         "summary": "Hasta 20 productos ordenados por id",
@@ -74,6 +124,16 @@
               "maximum": 9007199254740991
             },
             "description": "Página positiva, por defecto 1."
+          },
+          {
+            "name": "tecnica",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 1
+            },
+            "description": "Coincide sin distinguir mayúsculas. Se aplica antes de paginar."
           }
         ],
         "responses": {
@@ -101,6 +161,11 @@
                       "stock": {
                         "type": "integer",
                         "minimum": 0
+                      },
+                      "tecnica": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "nullable": true
                       }
                     },
                     "required": [
@@ -213,6 +278,11 @@
                   "stock": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "tecnica": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Enviar una cadena vacía para quitarla en una edición."
                   }
                 },
                 "required": [
@@ -247,6 +317,11 @@
                     "stock": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "tecnica": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "nullable": true
                     }
                   },
                   "required": [
@@ -592,7 +667,21 @@
       },
       "get": {
         "summary": "Pedidos de la cooperativa",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "periodo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hoy",
+                "todos"
+              ],
+              "default": "todos"
+            },
+            "description": "Hoy usa la fecha de Jujuy y prioriza los estados recibido, preparado y entregado."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Pedidos de la cooperativa",
@@ -640,6 +729,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Período inválido"
           },
           "401": {
             "description": "Sesión requerida",
@@ -1008,6 +1100,11 @@
                   "stock": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "tecnica": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Enviar una cadena vacía para quitarla en una edición."
                   }
                 },
                 "required": [
@@ -1042,6 +1139,11 @@
                     "stock": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "tecnica": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "nullable": true
                     }
                   },
                   "required": [

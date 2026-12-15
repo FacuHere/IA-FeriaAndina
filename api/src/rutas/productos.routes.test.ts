@@ -8,7 +8,7 @@ import type { Producto } from '../servicios/productos.service.ts';
 
 const { queryMock } = vi.hoisted(() => ({
   queryMock: vi.fn<
-    (sql: string, params: readonly number[]) => Promise<{ rows: Producto[] }>
+    (sql: string, params: readonly (number | string | null)[]) => Promise<{ rows: Producto[] }>
   >(),
 }));
 
@@ -44,7 +44,7 @@ describe('GET /productos', () => {
     expect(sql).toContain('$1');
     expect(sql).toContain('$2');
     expect(sql).toContain('$3');
-    expect(parametros).toEqual([3, 20, 0]);
+    expect(parametros).toEqual([3, 20, 0, null]);
   });
 
   it('calcula el OFFSET correctamente cuando se indica pagina >= 1', async () => {
@@ -56,7 +56,13 @@ describe('GET /productos', () => {
 
     expect(respuesta.status).toBe(200);
     expect(respuesta.body).toEqual([]);
-    expect(queryMock).toHaveBeenCalledWith(expect.any(String), [5, 20, 40]);
+    expect(queryMock).toHaveBeenCalledWith(expect.any(String), [5, 20, 40, null]);
+  });
+
+  it('rechaza un filtro de técnica repetido', async () => {
+    await request(app).get('/productos').set('Authorization', acceso)
+      .query({ cooperativaId: '1', tecnica: ['Telar', 'Cerámica'] }).expect(400);
+    expect(queryMock).not.toHaveBeenCalled();
   });
 
   it('devuelve 400 cuando falta cooperativaId', async () => {

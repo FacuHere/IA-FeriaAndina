@@ -114,24 +114,29 @@ gestion.get(
   }),
 );
 const guardar = ejecutar(async (req, res, propia) => {
-  const { nombre, precio, stock } = req.body ?? {};
+  const { nombre, precio, stock, tecnica } = req.body ?? {};
   if (
     typeof nombre !== 'string' ||
     !nombre.trim() ||
     nombre.length > 100 ||
     !entero(precio) ||
-    !entero(stock)
+    !entero(stock) ||
+    (tecnica !== undefined &&
+      (typeof tecnica !== 'string' || tecnica.trim().length > 80 || tecnica.includes('\0')))
   )
-    return fallo(res, 400, 'Revisá nombre, precio y stock');
-  const campos = [propia, nombre.trim(), precio, stock];
+    return fallo(res, 400, 'Revisá nombre, precio, stock y técnica (hasta 80 caracteres)');
+  const campos = [propia, nombre.trim(), precio, stock, typeof tecnica === 'string' ? tecnica.trim() : null];
   const resultado =
     req.method === 'POST'
       ? await pool.query(
-          'INSERT INTO producto(cooperativa_id,nombre,precio,stock) VALUES ($1,$2,$3,$4) RETURNING id,nombre,precio,stock',
+          `INSERT INTO producto(cooperativa_id,nombre,precio,stock,tecnica)
+           VALUES ($1,$2,$3,$4,NULLIF($5,'')) RETURNING id,nombre,precio,stock,tecnica`,
           campos,
         )
       : await pool.query(
-          'UPDATE producto SET nombre=$2,precio=$3,stock=$4 WHERE cooperativa_id=$1 AND id=$5 AND activo RETURNING id,nombre,precio,stock',
+          `UPDATE producto SET nombre=$2,precio=$3,stock=$4,
+           tecnica=CASE WHEN $5::text IS NULL THEN tecnica ELSE NULLIF($5,'') END
+           WHERE cooperativa_id=$1 AND id=$6 AND activo RETURNING id,nombre,precio,stock,tecnica`,
           [...campos, req.params.id],
         );
   if (!resultado.rowCount) return fallo(res, 404, 'Producto no disponible');
@@ -154,15 +159,29 @@ gestion.delete(
 gestion.get(
   '/pedidos',
   soloCooperativa,
-  ejecutar(async (_req, res, propia) => {
+  ejecutar(async (req, res, propia) => {
+    const { periodo } = req.query;
+    if (periodo !== undefined && periodo !== 'hoy' && periodo !== 'todos')
+      return fallo(res, 400, 'Elegí hoy o todos para consultar los pedidos');
     res.json(
       (
         await pool.query(
-          `SELECT p.id, string_agg(d.nombre, ', ' ORDER BY d.producto_id) AS nombre,
+          `WITH reloj AS (
+      SELECT date_trunc('day', now() AT TIME ZONE 'America/Argentina/Jujuy') AS inicio
+    )
+    SELECT p.id, string_agg(d.nombre, ', ' ORDER BY d.producto_id) AS nombre,
     p.cantidad,p.total,p.estado FROM pedido p
     JOIN detalle_pedido d ON d.pedido_id=p.id
-    WHERE p.cooperativa_id=$1 GROUP BY p.id ORDER BY p.id DESC`,
-          [propia],
+    CROSS JOIN reloj
+    WHERE p.cooperativa_id=$1 AND (NOT $2::boolean OR (
+      p.creado_en >= (reloj.inicio AT TIME ZONE 'America/Argentina/Jujuy')
+      AND p.creado_en < ((reloj.inicio + interval '1 day') AT TIME ZONE 'America/Argentina/Jujuy')
+    ))
+    GROUP BY p.id
+    ORDER BY CASE WHEN $2::boolean THEN
+      CASE p.estado WHEN 'recibido' THEN 1 WHEN 'preparado' THEN 2 ELSE 3 END
+    END, p.id DESC`,
+          [propia, periodo === 'hoy'],
         )
       ).rows,
     );

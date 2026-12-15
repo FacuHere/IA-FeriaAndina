@@ -4,6 +4,25 @@ Documentación del endpoint para registrar pedidos de productos pertenecientes a
 
 ## `POST /pedidos`
 
+### Carrito multiproducto
+
+Además del cuerpo de un producto descrito abajo, el comprador puede enviar
+`{ "cooperativaId": 1, "items": [{ "productoId": 3, "cantidad": 10 }, { "productoId": 4, "cantidad": 2 }] }`.
+Se admiten de 1 a 20 productos distintos, todos activos y de la misma cooperativa.
+La API calcula el descuento mayorista por producto y registra un solo pedido.
+Devuelve 400 ante un cuerpo inválido, 404 si algún producto no pertenece a la
+cooperativa o no está activo, y 409 si falla la disponibilidad. Ante un fallo
+se conserva todo el stock y se revierte el pedido completo.
+
+### Historial del comprador
+
+`GET /mis-pedidos` devuelve hasta 50 compras propias, de la más reciente a la
+más antigua, con cooperativa, fecha, estado, total y detalle de los productos.
+El propietario se toma de la sesión. Devuelve 401 sin sesión y 403 para cuentas
+de cooperativa. Los pedidos anteriores a esta mejora siguen visibles para la
+cooperativa y preservan sus ventas. No se asignan a un comprador sin evidencia
+de quién los hizo.
+
 Crea un pedido para un producto de una cooperativa y descuenta la cantidad solicitada del stock dentro de una transacción en PostgreSQL.
 
 ### Cuerpo de la petición (`application/json`)

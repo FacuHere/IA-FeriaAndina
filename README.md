@@ -1,6 +1,6 @@
 # Feria Andina · Guía local
 
-Catálogo de cooperativas y pedidos con descuento mayorista del 10 % desde diez unidades de un producto. API con Express y PostgreSQL, interfaz con React, Redux y Vite.
+Catálogo de cooperativas, gestión de stock, pedidos, estados de preparación y entrega, y panel de ventas mensuales. Descuento mayorista del 10 % desde diez unidades de un producto. API con Express y PostgreSQL, interfaz con React, Redux y Vite.
 
 ## Requisitos
 
@@ -14,7 +14,7 @@ Catálogo de cooperativas y pedidos con descuento mayorista del 10 % desde diez 
 ~~~powershell
 git clone https://github.com/KROMA-networking/IA-FeriaAndina.git
 Set-Location IA-FeriaAndina
-git switch modulo5-automatizacion
+git switch modulo6-mvp
 npm.cmd ci --prefix api
 npm.cmd ci --prefix web
 ~~~
@@ -42,8 +42,8 @@ Ajustar la ruta de PostgreSQL y el usuario según la instalación. Si psql y cre
 Usar nombres libres y una base exclusiva de pruebas cuyo nombre termine en _test. La base de demo es independiente. Si ya existen estas bases, elegir otros nombres y ajustar las variables. Alternativamente, pueden crearse desde pgAdmin antes de aplicar el esquema con Query Tool.
 
 ~~~powershell
-$basePrueba = 'feria_andina_m5_test'
-$baseDemo = 'feria_andina_m5_demo'
+$basePrueba = 'feria_andina_m6_test'
+$baseDemo = 'feria_andina_m6_demo'
 
 & "$pgbin\createdb.exe" --maintenance-db=postgres $basePrueba
 & "$pgbin\createdb.exe" --maintenance-db=postgres $baseDemo
@@ -57,7 +57,7 @@ npm.cmd audit --prefix api
 npm.cmd audit --prefix web
 ~~~
 
-Se esperan 66 pruebas de API y 6 de web, sin omisiones. El script integracion exige PGDATABASE con sufijo _test y genera api/coverage/index.html. El lint detecta any explícito y debugger recorriendo el árbol sintáctico de TypeScript y ejecuta el chequeo de tipos.
+Se esperan 68 pruebas de API y 7 de web, sin omisiones. El script integracion exige PGDATABASE con sufijo _test y genera api/coverage/index.html. El lint detecta any explícito y debugger recorriendo el árbol sintáctico de TypeScript y ejecuta el chequeo de tipos.
 
 ## Levantar la demo
 
@@ -67,6 +67,9 @@ En la misma terminal, configurar la base demo recién creada. Ejecutar datos-pru
 $env:PGDATABASE = $baseDemo
 & "$pgbin\psql.exe" -v ON_ERROR_STOP=1 -f api/sql/schema.sql
 & "$pgbin\psql.exe" -v ON_ERROR_STOP=1 -f api/sql/datos-prueba.sql
+$env:CLAVE_VALLE = (Get-Credential -UserName valle -Message 'Clave demo de valle (12 caracteres o más)').GetNetworkCredential().Password
+$env:CLAVE_PUNA = (Get-Credential -UserName puna -Message 'Clave demo de puna (12 caracteres o más)').GetNetworkCredential().Password
+$env:CLAVE_COMPRADOR = (Get-Credential -UserName comprador -Message 'Clave demo de comprador (12 caracteres o más)').GetNetworkCredential().Password
 npm.cmd run dev --prefix api
 ~~~
 
@@ -76,12 +79,12 @@ En otra terminal desde la raíz:
 npm.cmd run dev --prefix web
 ~~~
 
-Abrir la dirección que imprime Vite. El backend escucha en el puerto 3000. Se puede consultar también http://localhost:3000/productos?cooperativaId=1. Finalizar cada servidor con Ctrl+C.
+Abrir la dirección que imprime Vite. El backend escucha en el puerto 3000. Iniciar sesión con valle, puna o comprador y las claves distintas de al menos 12 caracteres configuradas en la sesión del backend. Consultar docs/bitacora-m6.md para el guion de demostración. Finalizar cada servidor con Ctrl+C.
 
 ## Mantenimiento
 
 - El contrato HTTP está en docs/openapi.yaml.
 - CI ejecuta lint, tests, compilación y cobertura con PostgreSQL efímero por cada PR a main.
 - Configurar la protección de main y exigir el check pruebas para bloquear fusiones fallidas.
-- La versión M5 todavía no implementa login, gestión de productos ni estados de pedidos. Se trabajan en M6.
+- Las cuentas son fijas de demostración y las sesiones duran una hora en memoria. Las ventas se registran por mes de entrega. El MVP es local; antes de producción se requiere endurecer la autenticación y habilitar HTTPS.
 - Pagos, seguimiento de envíos, notificaciones y app nativa quedan fuera del MVP.

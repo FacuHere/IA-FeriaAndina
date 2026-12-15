@@ -28,6 +28,32 @@
 
 ## Límites y próximos pasos
 
-La versión es para demostración local. No hay registro, recuperación de claves, persistencia de sesiones tras reiniciar ni historial del comprador. Al recargar la pestaña hay que volver a entrar. Los nombres de productos en ventas son los actuales. El panel suma solo entregados. No se configuraron permisos de GitHub ni se publicaron PRs. Para usar fuera de la demo se requiere una revisión de autenticación y despliegue. No se atribuyen roles ni aportes de equipo sin evidencia.
+La versión es para demostración local. No hay registro, recuperación de claves, persistencia de sesiones tras reiniciar ni historial del comprador. Al recargar la pestaña hay que volver a entrar. Los nombres de productos en ventas son los actuales. El panel suma solo entregados. La rama main conserva la protección configurada en M5. El PR del M6 todavía está pendiente. Para usar fuera de la demo se requiere una revisión de autenticación y despliegue. No se atribuyen roles ni aportes de equipo sin evidencia.
 
 Faltan cotejar la plantilla y rúbrica de Entrega, confirmar modalidad con el mentor, validar en celular y completar la demo evaluada.
+
+## Verificación de la versión integrada 2.0.0
+
+Instalación limpia con npm ci en API y web (0 vulnerabilidades informadas). Se crearon dos bases independientes, feria_andina_m6_test y feria_andina_m6_demo. El esquema se aplicó correctamente con PostgreSQL 18 y PGCLIENTENCODING=UTF8.
+
+| Verificación | Resultado |
+|---|---|
+| npm run check --prefix api | 68/68 tests, lint y build correctos |
+| npm run check --prefix web | 7/7 tests, lint y build correctos |
+| npm run integracion --prefix api | 68/68 tests, sin omisiones |
+| Cobertura API | 91,36 % statements, 89,06 % ramas, 90,62 % funciones y 92,05 % líneas |
+
+## Recorrido manual realizado
+
+Se verificó el MVP en el navegador con backend y frontend 2.0.0. Al iniciar, el puerto 3000 estaba ocupado por el backend anterior y se detuvo ese proceso. Al principio el frontend correspondía al clon de M5, por lo que se levantó Vite desde el repositorio original. Se reconfiguraron las variables de sesión en la terminal del backend y se confirmó el mínimo de 12 caracteres de las claves sin guardarlas en el repositorio.
+
+| Requisito | Acción comprobada | Resultado observado |
+|---|---|---|
+| RF1 | Iniciar sesión como puna, valle y comprador | Los tres accedieron. Cada cooperativa vio su propio panel y el comprador pudo elegir cooperativa. |
+| RF2 | Desde puna publicar Manta artesanal de prueba a $1.000 con stock 12; editar a 10 | Producto publicado y stock actualizado a 10. |
+| RF3 | Desde comprador confirmar 10 mantas de Puna Viva | Subtotal $10.000, descuento $1.000, total $9.000, stock agotado. |
+| RF4 | Desde puna abrir pedido #1 y marcar preparado, luego entregar | Estados recibido, preparado y entregado observados. |
+| RF5 | Consultar ventas de Puna y archivar el producto | Diciembre 2026, 10 unidades y $9.000. La venta permaneció visible tras archivar. |
+| Seguridad | Cerrar sesión y entrar como valle | El pedido y la venta de Puna no aparecieron en el panel de Valle. |
+
+El aislamiento también está cubierto por los tests de gestión contra PostgreSQL. La comprobación manual demuestra el recorrido observado, no una auditoría completa de seguridad. Queda pendiente verificar visualmente la interfaz móvil y contrastar los entregables con la rúbrica del proyecto integrador.

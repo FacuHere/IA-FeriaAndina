@@ -6,8 +6,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/productos': {
-        target: 'http://localhost:3000',
+      '^/(productos|pedidos|ventas|cooperativas|sesion)(/|[?]|$)': {
+        target: 'http://127.0.0.1:3000',
         changeOrigin: true,
       },
     },
@@ -17,3 +17,4 @@ export default defineConfig({
     setupFiles: ['./src/configuracionTests.ts'],
   },
 });
+

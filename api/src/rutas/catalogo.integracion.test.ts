@@ -1,3 +1,7 @@
+import { ingreso } from '../ingresoPrueba.ts';
+import { beforeAll as iniciar } from 'vitest';
+let acceso: string;
+iniciar(async () => { acceso = await ingreso(); });
 import request from 'supertest';
 import { afterAll, expect, it } from 'vitest';
 import { app } from '../app.ts';
@@ -24,7 +28,7 @@ it.skipIf(!esPrueba)('separa cooperativas y pagina 21 productos sin repetir fila
       if (!ajeno) esperados.push(fila.rows[0].id);
     }
     for (const pagina of [1, 2, 3]) {
-      const respuesta = await request(app).get('/productos').query({ cooperativaId: ids[0], pagina }).expect(200);
+      const respuesta = await request(app).get('/productos').set('Authorization', acceso).query({ cooperativaId: ids[0], pagina }).expect(200);
       expect(respuesta.body.map((producto: { id: number }) => producto.id))
         .toEqual(esperados.slice((pagina - 1) * 20, pagina * 20));
     }

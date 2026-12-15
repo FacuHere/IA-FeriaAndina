@@ -1,3 +1,4 @@
+import { gestion } from './rutas/gestion.ts';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { pedidosRouter } from './rutas/pedidos.routes.ts';
 import { productosRouter } from './rutas/productos.routes.ts';
@@ -10,6 +11,7 @@ export function crearApp() {
   app.disable('x-powered-by');
 
   app.use(express.json());
+  app.use(gestion);
   app.use(productosRouter);
   app.use(pedidosRouter);
 

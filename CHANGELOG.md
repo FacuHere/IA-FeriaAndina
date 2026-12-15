@@ -4,6 +4,15 @@ Los cambios relevantes se registran según [Keep a Changelog](https://keepachang
 
 ## [Sin publicar]
 
+## [2.0.0] - 2026-12-14
+
+### Añadido
+- Login por rol, gestión de productos y stock, estados de pedidos y panel de ventas por producto y mes.
+- Pruebas de aislamiento entre cooperativas y confirmación de pedidos desde la interfaz.
+
+### Cambiado
+- Las rutas de catálogo y pedidos requieren sesión. Cambio incompatible con clientes sin autenticación; por ello se propone 2.0.0.
+
 ## [1.1.0] - 2026-12-14
 
 ### Añadido

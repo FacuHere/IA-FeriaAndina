@@ -20,7 +20,7 @@ export async function listarProductosPorCooperativa(
   const consulta = `
     SELECT id, nombre, precio, stock
     FROM producto
-    WHERE cooperativa_id = $1
+    WHERE cooperativa_id = $1 AND activo
     ORDER BY id ASC
     LIMIT $2 OFFSET $3
   `;

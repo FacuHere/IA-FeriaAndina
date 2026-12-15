@@ -1,0 +1,118 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #faf6ed;
+  color: #253b35;
+  font: 16px/1.5 system-ui;
+}
+.feria {
+  max-width: 1120px;
+  margin: auto;
+  padding: clamp(14px, 4vw, 44px);
+}
+.feria header,
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.feria header {
+  border-bottom: 4px solid #c4623a;
+  padding-bottom: 18px;
+}
+.feria h1,
+.feria h2,
+.feria h3 {
+  font-family: Georgia, serif;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.feria h1 {
+  font-size: clamp(32px, 6vw, 56px);
+  margin: 6px 0;
+}
+.feria small {
+  font-weight: bold;
+  color: #944021;
+  letter-spacing: 0.08em;
+}
+.feria section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  gap: 16px;
+}
+.feria article,
+.acceso,
+#editor {
+  border: 1px solid #dcd6c7;
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.feria article strong {
+  font-size: 21px;
+  display: block;
+  margin-bottom: 12px;
+}
+.feria label {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.feria input,
+.feria select,
+.feria button {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid #948f85;
+  border-radius: 9px;
+  padding: 9px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.feria button {
+  background: #205346;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.feria button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.feria button:hover:not(:disabled) {
+  background: #953d20;
+}
+.feria [role='status']:not(:empty) {
+  background: #ffedbf;
+  padding: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.feria .acceso {
+  max-width: 420px;
+  margin: 8vh auto;
+  padding: 30px;
+}
+.acceso button,
+.feria article form button {
+  width: 100%;
+}
+.feria footer {
+  margin: 24px 0;
+}
+.feria .fila > div {
+  min-width: 0;
+}
+.feria #editor label {
+  flex: 1 1 165px;
+}

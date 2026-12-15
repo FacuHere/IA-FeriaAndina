@@ -1,0 +1,41 @@
+
+> feria-andina-web@1.0.0 check
+> npm run lint && npm test && npm run build
+
+
+> feria-andina-web@1.0.0 lint
+> node lint.mjs && npm run typecheck
+
+
+> feria-andina-web@1.0.0 typecheck
+> tsc --noEmit
+
+
+> feria-andina-web@1.0.0 test
+> vitest run
+
+
+
+ Ô£ô src/catalogo/TarjetaProducto.test.tsx (2 tests) 105ms
+ Ô£ô src/catalogo/Catalogo.test.tsx (4 tests) 180ms
+ Ô£ô src/App.test.tsx (1 test) 738ms
+   Ô£ô el comprador confirma diez unidades y ve el total del servidor  736ms
+
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+   Start at  12:44:32
+   Duration  3.63s (transform 287ms, setup 852ms, collect 1.39s, tests 1.02s, environment 3.50s, prepare 741ms)
+
+
+> feria-andina-web@1.0.0 build
+> tsc -b && vite build
+
+vite v6.4.6 building for production...
+transforming...
+Ô£ô 40 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB Ôöé gzip:  0.29 kB
+dist/assets/index-vKDZ7iJu.css    1.58 kB Ôöé gzip:  0.77 kB
+dist/assets/index-cs2mdZKa.js   178.48 kB Ôöé gzip: 59.18 kB
+Ô£ô built in 796ms

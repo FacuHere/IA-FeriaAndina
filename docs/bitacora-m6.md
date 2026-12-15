@@ -28,9 +28,9 @@
 
 ## Límites y próximos pasos
 
-La versión es para demostración local. No hay registro, recuperación de claves, persistencia de sesiones tras reiniciar ni historial del comprador. Al recargar la pestaña hay que volver a entrar. Los nombres de productos en ventas son los actuales. El panel suma solo entregados. La rama main conserva la protección configurada en M5. El PR del M6 todavía está pendiente. Para usar fuera de la demo se requiere una revisión de autenticación y despliegue. No se atribuyen roles ni aportes de equipo sin evidencia.
+La versión es para demostración local. No hay registro, recuperación de claves, persistencia de sesiones tras reiniciar ni historial del comprador. Al recargar la pestaña hay que volver a entrar. Los nombres de productos en ventas son los actuales. El panel suma solo entregados. La rama main conserva la protección configurada en M5. El [PR #8](https://github.com/KROMA-networking/IA-FeriaAndina/pull/8) pasó CI y está pendiente de fusión. Para usar fuera de la demo se requiere una revisión de autenticación y despliegue. No se atribuyen roles ni aportes de equipo sin evidencia.
 
-Se recibió la rúbrica de Entrega y Sergio confirmó autorización del mentor para entrega individual. Pendientes: publicar M6, verificar el README del clon final y completar la demo evaluada. Consultar [plan](plan.md), [bitácora de decisiones](bitacora.md), [impacto](impacto.md) y [cheatsheet](cheatsheet.md).
+Se recibió la rúbrica de Entrega y Sergio confirmó autorización del mentor para entrega individual. Pendientes: fusionar el PR, verificar la corrida de main y completar la demo evaluada. Consultar [plan](plan.md), [bitácora de decisiones](bitacora.md), [impacto](impacto.md) y [cheatsheet](cheatsheet.md).
 
 ## Verificación de la versión integrada 2.0.0
 
@@ -61,3 +61,13 @@ El aislamiento también está cubierto por los tests de gestión contra PostgreS
 ## Verificación móvil (15/12/2026)
 
 Se usó Chrome DevTools en modo iPhone 16 Pro Max (440 × 956 píxeles). Se observaron el login, el formulario y las ventas de Puna Viva, el panel de Valle y las tarjetas del comprador en una columna con selector y botones disponibles. Se pudo recuperar una solicitud vacía de Valle pulsando Actualizar. El mensaje de JSON inesperado evidenció una mejora pendiente en el manejo de respuestas vacías del frontend. No se reprodujo después de actualizar, según la comprobación del estudiante. La prueba se realizó en emulación, no en un dispositivo físico.
+
+## Clon limpio definitivo y CI del PR (15/12/2026)
+
+Se clonó el commit 98e8d39 de modulo6-mvp en una carpeta vacía a partir de un bundle Git del mismo historial publicado. Se empleó npm ci con caché local (172 paquetes API y 156 web; sin red en el entorno de asistencia) y PostgreSQL 18 aislado, con bases nuevas de prueba y demo, encoding UTF8 y claves demo generadas en la sesión.
+
+- Ambos check aprobaron lint, TypeScript, 68 tests API y 7 web sin omisiones, y los dos builds.
+- Integracion volvió a aprobar 68 tests. Cobertura: 91,36 % statements, 89,06 % ramas, 90,62 % funciones y 92,05 % líneas.
+- Se cargaron 2 cooperativas y 30 productos de ejemplo. Se comprobó HTTP a través de Vite y Express en puertos locales aislados: los tres logins respondieron 200; Valle y Puna recibieron solo su cooperativa, comprador recibió las dos; los catálogos devolvieron registros. La comprobación HTTP terminó bien; se interrumpió el proceso auxiliar al cerrar Vite. La verificación visual en el equipo del estudiante figura arriba.
+- Auditoría npm: cero vulnerabilidades en la instalación del estudiante. No se repitió npm audit con red en la copia aislada. El listado de Git solo incluye api/.env.example como plantilla vacía y la búsqueda básica de patrones comunes de secretos no encontró coincidencias.
+- [CI en verde del PR #8](https://github.com/KROMA-networking/IA-FeriaAndina/actions/runs/49538772146). El PR incluye Closes #3 a #7 para vincular las historias. Tras fusionarlo, comprobar main y el tablero.

@@ -52,8 +52,8 @@ La IA ayudó a traducir RF1-RF5 a historias. Se priorizaron autenticación, prod
 ## Sprints y checkpoints (reconstrucción)
 
 - Sprint 1 (trabajo de módulos 3 y 4; refactors registrados el 6/12/2026): catálogo, pedidos, descuentos, transacción y pruebas de calidad.
-- Sprint 2 (14/12/2026 y cierre posterior): protección de main y CI, login, ABM, estados, ventas, documentación y validación integral. Pendiente: publicación del M6, verificación móvil y corrida de main.
-- El cronograma anterior registra etapas efectivas; no hubo reuniones grupales de sprint documentadas ni un PR separado por cada RF. Se integró un PR de M5 y se preparará un PR de M6 con la versión consolidada.
+- Sprint 2 (14/12/2026 y cierre posterior): protección de main y CI, login, ABM, estados, ventas, documentación y validación integral. Se verificó el MVP en vista móvil y se abrió el PR #8. Pendiente: fusión, corrida en main y cierre de los issues.
+- El cronograma anterior registra etapas efectivas; no hubo reuniones grupales de sprint documentadas ni un PR separado por cada RF. Se integró el PR #2 de M5 y se abrió el [PR #8 de M6](https://github.com/KROMA-networking/IA-FeriaAndina/pull/8) con la versión consolidada.
 
 ## Acuerdos de trabajo
 
@@ -64,7 +64,7 @@ La IA ayudó a traducir RF1-RF5 a historias. Se priorizaron autenticación, prod
 
 ## Tablero
 
-Se crearon los cinco issues #3 a #7 y se incorporaron al [tablero público Feria Andina - MVP](https://github.com/users/KROMA-networking/projects/1). Vista Board, columnas Todo, In Progress, In Review y Done. Los cinco items están en In Review porque se implementaron y probaron localmente. Se verificó el workflow Item closed activo (Status: Done). Después del PR, CI verde y cierre de los issues, deben pasar a Done.
+Se crearon los cinco issues #3 a #7 y se incorporaron al [tablero público Feria Andina - MVP](https://github.com/users/KROMA-networking/projects/1). Vista Board, columnas Todo, In Progress, In Review y Done. Los cinco items pasaron a In Review tras la validación local y están vinculados al PR #8 mediante Closes #3 a #7. Se verificó el workflow Item closed activo (Status: Done). Después del PR, CI verde y cierre de los issues, deben pasar a Done.
 
 ## Riesgos y cómo los manejamos
 

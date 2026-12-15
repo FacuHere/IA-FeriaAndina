@@ -24,13 +24,13 @@
 - Se contrastaron los ocho comentarios previos de Antigravity con el diff del PR 1. La comprobación de marcadores SQL se complementó con una prueba de paginación real, sin sustituir las pruebas anteriores.
 - El login cambió el contrato. Los tests existentes ahora obtienen una sesión de comprador para seguir verificando las reglas de negocio. Las claves de prueba se generan durante la ejecución.
 - Resultado medido de M5 a M6: 66 a 68 pruebas de API y 6 a 7 de interfaz. [API](evidencia/api-m6.txt) y [web](evidencia/web-m6.txt). No se midieron horas ahorradas. La prueba de interfaz simula HTTP. La prueba de gestión usa PostgreSQL.
-- Con Vite y PostgreSQL reales, el comprador obtuvo dos cooperativas y las cuentas valle y puna una cada una. La primera página de valle devolvió 20 productos y la de puna 4. La demo de pantalla completa en celular queda pendiente.
+- Con Vite y PostgreSQL reales, el comprador obtuvo dos cooperativas y las cuentas valle y puna una cada una. La primera página de valle devolvió 20 productos y la de puna 4. La vista móvil fue verificada posteriormente en Chrome DevTools.
 
 ## Límites y próximos pasos
 
 La versión es para demostración local. No hay registro, recuperación de claves, persistencia de sesiones tras reiniciar ni historial del comprador. Al recargar la pestaña hay que volver a entrar. Los nombres de productos en ventas son los actuales. El panel suma solo entregados. La rama main conserva la protección configurada en M5. El PR del M6 todavía está pendiente. Para usar fuera de la demo se requiere una revisión de autenticación y despliegue. No se atribuyen roles ni aportes de equipo sin evidencia.
 
-Se recibió la rúbrica de Entrega y Sergio confirmó autorización del mentor para entrega individual. Pendientes: validar en celular, publicar M6 y completar la demo evaluada. Consultar [plan](plan.md), [bitácora de decisiones](bitacora.md), [impacto](impacto.md) y [cheatsheet](cheatsheet.md).
+Se recibió la rúbrica de Entrega y Sergio confirmó autorización del mentor para entrega individual. Pendientes: publicar M6, verificar el README del clon final y completar la demo evaluada. Consultar [plan](plan.md), [bitácora de decisiones](bitacora.md), [impacto](impacto.md) y [cheatsheet](cheatsheet.md).
 
 ## Verificación de la versión integrada 2.0.0
 
@@ -56,4 +56,8 @@ Se verificó el MVP en el navegador con backend y frontend 2.0.0. Al iniciar, el
 | RF5 | Consultar ventas de Puna y archivar el producto | Diciembre 2026, 10 unidades y $9.000. La venta permaneció visible tras archivar. |
 | Seguridad | Cerrar sesión y entrar como valle | El pedido y la venta de Puna no aparecieron en el panel de Valle. |
 
-El aislamiento también está cubierto por los tests de gestión contra PostgreSQL. La comprobación manual demuestra el recorrido observado, no una auditoría completa de seguridad. Queda pendiente verificar visualmente la interfaz móvil y contrastar los entregables con la rúbrica del proyecto integrador.
+El aislamiento también está cubierto por los tests de gestión contra PostgreSQL. La comprobación manual demuestra el recorrido observado, no una auditoría completa de seguridad. Se contrastaron los entregables con la rúbrica. Los documentos y el tablero quedaron preparados.
+
+## Verificación móvil (15/12/2026)
+
+Se usó Chrome DevTools en modo iPhone 16 Pro Max (440 × 956 píxeles). Se observaron el login, el formulario y las ventas de Puna Viva, el panel de Valle y las tarjetas del comprador en una columna con selector y botones disponibles. Se pudo recuperar una solicitud vacía de Valle pulsando Actualizar. El mensaje de JSON inesperado evidenció una mejora pendiente en el manejo de respuestas vacías del frontend. No se reprodujo después de actualizar, según la comprobación del estudiante. La prueba se realizó en emulación, no en un dispositivo físico.

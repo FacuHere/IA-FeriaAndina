@@ -2,6 +2,26 @@
 
 Catálogo de cooperativas, gestión de stock, pedidos, estados de preparación y entrega, y panel de ventas mensuales. Descuento mayorista del 10 % desde diez unidades de un producto. API con Express y PostgreSQL, interfaz con React, Redux y Vite.
 
+## Caso de estudio · Portfolio
+
+**Problema.** Feria Andina es un proyecto formativo que busca facilitar a las cooperativas regionales la publicación de sus productos y la organización de pedidos y ventas en un único sistema. La aplicación ofrece distintos permisos para cooperativas y compradores.
+
+**Mi rol.** Implementé e integré el MVP de forma individual, con autorización del mentor y asistencia de IA. Trabajé en la interfaz React/TypeScript, la API Express, PostgreSQL, pruebas automatizadas, documentación y CI en GitHub Actions.
+
+**Decisión técnica.** Elegí confirmar los pedidos mediante una transacción de base de datos, validando las existencias y actualizándolas como una sola operación. Esto evita confirmar un pedido sin descontar correctamente el stock. También limité las consultas de ventas a la cooperativa autenticada.
+
+**Uso de IA con criterio.** Utilicé Antigravity y Codex como apoyo para identificar casos borde, revisar código y preparar documentación. Contrasté sus sugerencias con las reglas del sistema y con pruebas: mantuve la comprobación defensiva de existencias, corregí problemas de configuración y comprobé el fallo de carga de catálogo antes de corregirlo con una prueba de regresión ([PR #11](https://github.com/KROMA-networking/IA-FeriaAndina/pull/11)).
+
+**Resultados comprobados.** En el MVP del M6 aprobaron 68 pruebas de API y 7 de interfaz, con 92,05 % de cobertura de líneas en la API. En la demo local se verificaron los tres roles y el recorrido del pedido: diez unidades de ejemplo por $1.000 cada una, descuento de $1.000, total de $9.000 y stock agotado. Se comprobó la separación de ventas entre cooperativas. En M7, una prueba adicional de interfaz verificó la recuperación del catálogo y las ocho pruebas web aprobaron. Son resultados de pruebas con datos ficticios, no ventas reales ni métricas de producción.
+
+### Demo, pitch y evidencia
+
+- [Demo local reproducible: recorrido, pasos y resultados](docs/bitacora-m6.md). El proyecto no está desplegado públicamente; se ejecuta con las instrucciones de este README.
+- [Pitch de 58,47 segundos y bitácora del M8](docs/bitacora-m8.md) (incluye el enlace a la grabación).
+- [Medición de impacto y decisiones de IA](docs/impacto.md).
+- [Tablero de gestión del MVP](https://github.com/users/KROMA-networking/projects/1).
+- [Plan personal de aprendizaje: automatización e IA](https://github.com/KROMA-networking/plan-de-aprendizaje/blob/main/plan-de-aprendizaje.md).
+
 ## Requisitos
 
 - Node.js 24 y npm.

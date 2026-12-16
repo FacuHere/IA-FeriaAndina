@@ -19,10 +19,10 @@ type Compra = {
   total: number;
   items: { productoId: number; nombre: string; cantidad: number; total: number }[];
 };
-type Ruta = '/' | '/crear-cuenta' | '/catalogo' | '/pedidos' | '/historial' | '/ventas';
+type Ruta = '/' | '/crear-cuenta' | '/catalogo' | '/panel/pedidos' | '/historial' | '/panel/ventas';
 type Enlace = { ruta: Ruta; etiqueta: string };
 
-const rutasDisponibles: Ruta[] = ['/', '/crear-cuenta', '/catalogo', '/pedidos', '/historial', '/ventas'];
+const rutasDisponibles: Ruta[] = ['/', '/crear-cuenta', '/catalogo', '/panel/pedidos', '/historial', '/panel/ventas'];
 const leerRuta = (): Ruta => {
   const ruta = window.location.pathname.replace(/\/$/, '') || '/';
   return rutasDisponibles.includes(ruta as Ruta) ? (ruta as Ruta) : '/';
@@ -80,7 +80,7 @@ export function App() {
   useEffect(() => {
     if (!sesion) return;
     const permitidas: Ruta[] = admin
-      ? ['/catalogo', '/pedidos', '/ventas']
+      ? ['/catalogo', '/panel/pedidos', '/panel/ventas']
       : ['/catalogo', '/historial'];
     if (ruta === '/' || ruta === '/crear-cuenta' || !permitidas.includes(ruta)) {
       navegar('/catalogo', true);
@@ -174,7 +174,7 @@ export function App() {
   }, [sesion, tienda, ruta, pagina, tecnica, revision]);
 
   useEffect(() => {
-    if (!admin || ruta !== '/pedidos') return;
+    if (!admin || ruta !== '/panel/pedidos') return;
     let vigente = true;
     esperarDatos(true);
     recibir([]);
@@ -194,7 +194,7 @@ export function App() {
   }, [sesion, ruta, periodo, revision]);
 
   useEffect(() => {
-    if (!admin || ruta !== '/ventas') return;
+    if (!admin || ruta !== '/panel/ventas') return;
     let vigente = true;
     esperarDatos(true);
     medir([]);
@@ -335,8 +335,8 @@ export function App() {
   const enlaces: Enlace[] = admin
     ? [
         { ruta: '/catalogo', etiqueta: 'Catálogo' },
-        { ruta: '/pedidos', etiqueta: 'Pedidos' },
-        { ruta: '/ventas', etiqueta: 'Ventas' },
+        { ruta: '/panel/pedidos', etiqueta: 'Pedidos' },
+        { ruta: '/panel/ventas', etiqueta: 'Ventas' },
       ]
     : [
         { ruta: '/catalogo', etiqueta: 'Catálogo' },
@@ -460,7 +460,7 @@ export function App() {
             <div className="encabezado-seccion">
               <div>
                 <p className="sobrelinea">{admin ? 'Espacio de cooperativa' : 'Espacio de compra'}</p>
-                <h2>{ruta === '/pedidos' ? 'Pedidos' : ruta === '/historial' ? 'Historial de compras' : ruta === '/ventas' ? 'Ventas por mes' : 'Catálogo'}</h2>
+                <h2>{ruta === '/panel/pedidos' ? 'Pedidos' : ruta === '/historial' ? 'Historial de compras' : ruta === '/panel/ventas' ? 'Ventas por mes' : 'Catálogo'}</h2>
               </div>
               {admin && nombreTienda && <span className="etiqueta-tienda">{nombreTienda}</span>}
             </div>
@@ -636,7 +636,7 @@ export function App() {
               </div>
             )}
 
-            {ruta === '/pedidos' && admin && (
+            {ruta === '/panel/pedidos' && admin && (
               <section className="seccion-operativa" aria-labelledby="titulo-pedidos">
                 <div className="controles-seccion">
                   <div><h3 id="titulo-pedidos">Pedidos recibidos</h3><p>Prepará cada pedido y marcá la entrega cuando esté listo.</p></div>
@@ -679,7 +679,7 @@ export function App() {
               </section>
             )}
 
-            {ruta === '/ventas' && admin && (
+            {ruta === '/panel/ventas' && admin && (
               <section className="seccion-operativa" aria-labelledby="titulo-ventas">
                 <div className="controles-seccion"><div><h3 id="titulo-ventas">Ventas por mes y producto</h3><p>Solo incluye pedidos entregados por tu cooperativa.</p></div></div>
                 {cargandoDatos ? <p className="estado-vacio">Cargando ventas…</p> : !ventas.length

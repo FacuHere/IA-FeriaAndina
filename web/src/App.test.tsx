@@ -143,3 +143,28 @@ it('abre el historial del comprador en su propia ruta y conserva el acceso direc
   expect(screen.getByRole('link', { name: 'Historial de compras' })).toHaveAttribute('aria-current', 'page');
   expect(screen.getByText(/Todavía no hay compras/)).toBeInTheDocument();
 });
+
+it('usa rutas de panel para pedidos y ventas sin cambiar las URLs de la API', async () => {
+  window.history.replaceState(null, '', '/panel/pedidos');
+  const usuario = userEvent.setup();
+  const llamadas = vi.fn(async (ruta: string) => {
+    if (ruta === '/sesion') return Response.json({ token: 'prueba', rol: 'cooperativa', cooperativaId: 1 });
+    if (ruta === '/cooperativas') return Response.json([{ id: 1, nombre: 'Cooperativa Valle' }]);
+    return Response.json([]);
+  });
+  vi.stubGlobal('fetch', llamadas);
+
+  render(<App />);
+  await usuario.type(screen.getByLabelText('Usuario'), 'cooperativa');
+  await usuario.type(screen.getByLabelText('Clave'), 'clave de prueba');
+  await usuario.click(screen.getByText('Entrar'));
+
+  expect(await screen.findByRole('heading', { name: 'Pedidos' })).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/panel/pedidos');
+  expect(llamadas).toHaveBeenCalledWith('/pedidos?periodo=hoy', expect.any(Object));
+
+  await usuario.click(screen.getByRole('link', { name: 'Ventas' }));
+  expect(await screen.findByRole('heading', { name: 'Ventas por mes' })).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/panel/ventas');
+  expect(llamadas).toHaveBeenCalledWith('/ventas', expect.any(Object));
+});

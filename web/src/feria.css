@@ -1,156 +1,465 @@
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  background: #faf6ed;
+:root {
+  font-family: 'Segoe UI', Aptos, system-ui, sans-serif;
   color: #253b35;
-  font: 16px/1.5 system-ui;
-}
-.feria {
-  max-width: 1120px;
-  margin: auto;
-  padding: clamp(14px, 4vw, 44px);
-}
-.feria header,
-.fila {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.feria header {
-  border-bottom: 4px solid #c4623a;
-  padding-bottom: 18px;
-}
-.feria h1,
-.feria h2,
-.feria h3 {
-  font-family: Georgia, serif;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.feria h1 {
-  font-size: clamp(32px, 6vw, 56px);
-  margin: 6px 0;
-}
-.feria small {
-  font-weight: bold;
-  color: #944021;
-  letter-spacing: 0.08em;
-}
-.feria section {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
-  gap: 16px;
-}
-.feria article,
-.acceso,
-#editor {
-  border: 1px solid #dcd6c7;
-  background: white;
-  border-radius: 16px;
-  padding: 20px;
-  margin: 8px 0;
-  overflow-wrap: anywhere;
-}
-.feria article strong {
-  font-size: 21px;
-  display: block;
-  margin-bottom: 12px;
-}
-.feria label {
-  display: grid;
-  gap: 4px;
-  max-width: 100%;
-  font-weight: 600;
-  margin: 10px 0;
-}
-.feria input,
-.feria select,
-.feria button {
-  font: inherit;
-  min-height: 44px;
-  border: 1px solid #948f85;
-  border-radius: 9px;
-  padding: 9px 12px;
-  min-width: 0;
-  max-width: 100%;
-}
-.feria button {
-  background: #205346;
-  color: white;
-  border: none;
-  cursor: pointer;
-}
-.feria button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.feria button:hover:not(:disabled) {
-  background: #953d20;
-}
-.feria [role='status']:not(:empty) {
-  background: #ffedbf;
-  padding: 14px;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-.feria .acceso {
-  max-width: 420px;
-  margin: 8vh auto;
-  padding: 30px;
-}
-.acciones-acceso {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
-}
-.feria button.accion-secundaria {
-  border: 1px solid currentColor;
-  background: transparent;
-  color: #205346;
-}
-.feria button.accion-secundaria:hover:not(:disabled) {
-  background: #e9f1ed;
-}
-.feria article form button {
-  width: 100%;
-}
-.feria footer {
-  margin: 24px 0;
-}
-.feria .fila > div {
-  min-width: 0;
-}
-.feria #editor label {
-  flex: 1 1 165px;
+  background: #faf6ed;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --papel: #faf6ed;
+  --papel-claro: #fffdf8;
+  --tinta: #253b35;
+  --verde: #205346;
+  --terracota: #c4623a;
+  --arcilla: #944021;
+  --borde: #dcd6c7;
+  --aviso: #ffedbf;
+  --sombra: 0 18px 50px rgb(37 59 53 / 9%);
 }
 
-.mercado-comprador {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(272px, 320px);
-  align-items: start;
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #faf6ed url('./assets/trama-feria.svg') repeat;
+  background-size: 112px 112px;
+  color: var(--tinta);
+  font: 16px/1.55 'Segoe UI', Aptos, system-ui, sans-serif;
+}
+button, input, select { font: inherit; }
+button, a, select, input { -webkit-tap-highlight-color: transparent; }
+button, a { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #c4623a;
+  outline-offset: 3px;
+}
+
+.feria {
+  width: min(1360px, 100% - 40px);
+  margin: 0 auto;
+  padding: 20px 0 28px;
+}
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 24px;
+  min-height: 86px;
+  padding: 12px 22px;
+  border: 1px solid rgb(220 214 199 / 80%);
+  border-radius: 18px;
+  background: rgb(255 253 248 / 94%);
+  box-shadow: 0 5px 18px rgb(37 59 53 / 5%);
 }
-.carrito-compra {
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 210px;
+  color: inherit;
+  text-decoration: none;
+}
+.marca > span:last-child { display: grid; gap: 1px; }
+.marca small {
+  color: var(--arcilla);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.marca strong {
+  font: 700 25px/1.1 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  letter-spacing: -.035em;
+}
+.marca-sello {
+  position: relative;
+  display: grid;
+  width: 48px;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #c4623a;
+  border-radius: 50% 50% 46% 46%;
+  background: #205346;
+}
+.marca-sello::before, .marca-sello::after, .marca-sello span {
+  position: absolute;
+  display: block;
+  width: 32px;
+  height: 3px;
+  content: '';
+  background: #faf6ed;
+  transform: rotate(-35deg);
+}
+.marca-sello::before { top: 12px; }
+.marca-sello span { top: 21px; background: #e1a35d; }
+.marca-sello::after { top: 30px; }
+.navegacion {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid #ebe4d7;
+  border-radius: 999px;
+  background: #f7f2e7;
+}
+.navegacion span { display: contents; }
+.navegacion a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 15px;
+  border-radius: 999px;
+  color: #40564e;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.navegacion a:hover { background: #e9e3d7; color: var(--tinta); }
+.navegacion a[aria-current='page'] { background: var(--verde); color: white; }
+.cuenta-activa { display: flex; align-items: center; gap: 11px; }
+.cuenta-activa > span { color: #65746b; font-size: 13px; }
+.boton-salir {
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid #c9d6cd;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--verde);
+  font-weight: 700;
+  cursor: pointer;
+}
+.boton-salir:hover { background: #edf3ed; }
+.aviso:empty { display: none; }
+.aviso:not(:empty) {
   position: sticky;
-  top: 16px;
-  margin: 18px 0;
-  background: #fffdf6;
-  border: 1px solid #dcd6c7;
-  border-top: 4px solid #c4623a;
-  border-radius: 16px;
-  padding: 18px;
+  z-index: 5;
+  top: 8px;
+  margin: 12px 0;
+  padding: 13px 17px;
+  border: 1px solid #e0bd6b;
+  border-radius: 12px;
+  background: var(--aviso);
+  box-shadow: 0 6px 18px rgb(37 59 53 / 8%);
 }
-.carrito-compra h2 { margin-top: 0; }
-.carrito-compra ul { list-style: none; padding: 0; }
-.carrito-compra li { border-bottom: 1px solid #dcd6c7; padding: 8px 0; }
-.carrito-compra input { width: 90px; }
-.carrito-compra > button { width: 100%; }
-@media (max-width: 730px) {
-  .mercado-comprador { grid-template-columns: minmax(0, 1fr); }
-  .carrito-compra { position: static; }
+
+.bienvenida {
+  position: relative;
+  display: grid;
+  min-height: 340px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+  align-items: center;
+  overflow: hidden;
+  margin: 22px 0 0;
+  padding: clamp(28px, 5vw, 58px);
+  border-radius: 22px;
+  background: #d8ded0;
+  isolation: isolate;
+}
+.bienvenida::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, rgb(250 246 237 / 97%) 0%, rgb(250 246 237 / 91%) 43%, rgb(250 246 237 / 8%) 100%), url('./assets/puesto-jujuy.svg') center 53% / cover no-repeat;
+}
+.bienvenida-texto { max-width: 570px; }
+.sobrelinea {
+  margin: 0 0 10px;
+  color: var(--arcilla);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .045em;
+}
+.bienvenida h1, .franja-feria h1 {
+  max-width: 620px;
+  margin: 0;
+  font: 700 clamp(38px, 5.1vw, 64px)/1.04 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  letter-spacing: -.045em;
+}
+.bienvenida-texto > p:not(.sobrelinea) { max-width: 450px; margin: 18px 0 0; color: #44574d; font-size: 17px; }
+.sellos-bienvenida { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+.sellos-bienvenida span {
+  padding: 7px 11px;
+  border: 1px solid rgb(32 83 70 / 20%);
+  border-radius: 999px;
+  background: rgb(255 253 248 / 78%);
+  color: #315c4e;
+  font-size: 12px;
+  font-weight: 700;
+}
+.bienvenida-arte { min-height: 170px; }
+.acceso-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(340px, .7fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 90px);
+  max-width: 980px;
+  margin: -12px auto 28px;
+  padding: 0 30px;
+}
+.acceso-contexto { padding: 35px 0; }
+.marca-sello-pequeno { width: 36px; }
+.marca-sello-pequeno::before { top: 9px; width: 25px; }
+.marca-sello-pequeno span { top: 16px; width: 25px; }
+.marca-sello-pequeno::after { top: 23px; width: 25px; }
+.acceso-contexto h2 {
+  margin: 16px 0 8px;
+  font: 700 32px/1.1 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}
+.acceso-contexto p { max-width: 360px; margin: 0; color: #5f6d62; }
+.acceso {
+  position: relative;
+  z-index: 1;
+  padding: 27px;
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--terracota);
+  border-radius: 17px;
+  background: var(--papel-claro);
+  box-shadow: var(--sombra);
+}
+.acceso h2 { margin: 0 0 18px; font: 700 28px/1.15 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+.acceso label, .selector-tienda label, .filtro-tecnica, .controles-seccion label, .campos-producto label, .form-agregar label, .item-carrito-acciones label {
+  display: grid;
+  gap: 6px;
+  color: #40554a;
+  font-size: 13px;
+  font-weight: 700;
+}
+.acceso input, .acceso select, .selector-tienda select, .filtro-tecnica select, .controles-seccion select, .campos-producto input, .form-agregar input, .item-carrito-acciones input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #c9c5b8;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--tinta);
+}
+.acceso label { margin: 13px 0; }
+.ayuda-formulario { display: block; margin: -7px 0 10px; color: #64736a; font-size: 12px; }
+.acciones-acceso { display: grid; gap: 9px; margin-top: 20px; }
+.acciones-acceso button, .form-agregar button, .confirmar-pedido, .fila-acciones > button:not(.boton-secundario), .pedido-fila > button {
+  min-height: 46px;
+  padding: 10px 17px;
+  border: 1px solid var(--verde);
+  border-radius: 9px;
+  background: var(--verde);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.acciones-acceso button:hover:not(:disabled), .form-agregar button:hover:not(:disabled), .confirmar-pedido:hover:not(:disabled), .fila-acciones > button:not(.boton-secundario):hover:not(:disabled), .pedido-fila > button:hover:not(:disabled) {
+  border-color: var(--arcilla);
+  background: var(--arcilla);
+}
+button:disabled { opacity: .55; cursor: not-allowed; }
+.enlace-secundario {
+  display: grid;
+  min-height: 43px;
+  place-items: center;
+  border: 1px solid #cbd7cf;
+  border-radius: 9px;
+  color: var(--verde);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.enlace-secundario:hover { background: #eff4ef; }
+
+.franja-feria {
+  position: relative;
+  display: flex;
+  min-height: 212px;
+  align-items: end;
+  overflow: hidden;
+  margin: 22px 0 0;
+  padding: 30px clamp(24px, 4vw, 52px);
+  border-radius: 20px 20px 0 0;
+  background: #aebba5 url('./assets/puesto-jujuy.svg') center 48% / cover no-repeat;
+  isolation: isolate;
+}
+.franja-feria::before { position: absolute; z-index: -1; inset: 0; content: ''; background: linear-gradient(90deg, rgb(250 246 237 / 96%), rgb(250 246 237 / 75%) 49%, rgb(37 59 53 / 8%)); }
+.franja-feria h1 { max-width: 620px; font-size: clamp(32px, 4vw, 48px); }
+.panel-principal {
+  min-height: 350px;
+  padding: clamp(22px, 4vw, 42px);
+  border: 1px solid var(--borde);
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+  background: rgb(255 253 248 / 96%);
+  box-shadow: var(--sombra);
+}
+.encabezado-seccion, .catalogo-controles, .controles-seccion, .compra-cabecera {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.encabezado-seccion { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--borde); }
+.encabezado-seccion .sobrelinea { margin-bottom: 3px; }
+.encabezado-seccion h2, .catalogo-controles h3, .controles-seccion h3 {
+  margin: 0;
+  font: 700 clamp(27px, 3vw, 36px)/1.14 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  letter-spacing: -.025em;
+}
+.encabezado-seccion h2 { font-size: clamp(30px, 3.7vw, 44px); }
+.encabezado-seccion p, .catalogo-controles p, .controles-seccion p { margin: 7px 0 0; color: #66736a; }
+.etiqueta-tienda { padding: 8px 13px; border: 1px solid #d4ddd3; border-radius: 999px; background: #eff4ed; color: #315c4e; font-size: 13px; font-weight: 700; }
+.selector-tienda {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  max-width: 680px;
+  margin: 0 0 25px;
+  padding: 15px;
+  border: 1px solid #e6e0d4;
+  border-radius: 12px;
+  background: #fbf8f0;
+}
+.selector-tienda label { flex: 1; }
+.boton-secundario, .fila-acciones .boton-secundario {
+  min-height: 43px;
+  padding: 9px 14px;
+  border: 1px solid #bbccc1;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--verde);
+  font-weight: 700;
+  cursor: pointer;
+}
+.boton-secundario:hover:not(:disabled) { background: #edf3ed; }
+.gestion-catalogo { margin: 0 0 28px; }
+.editor-producto { padding: 22px; border: 1px solid #d9d0c1; border-left: 4px solid var(--terracota); border-radius: 13px; background: #f8f3e9; }
+.editor-producto h3 { margin: 0; font: 700 25px/1.15 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+.campos-producto { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.fila-acciones { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.fila-acciones > button { flex: 0 1 auto; }
+.catalogo-controles { align-items: center; margin-bottom: 18px; }
+.catalogo-controles h3, .controles-seccion h3 { font-size: 25px; }
+.acciones-catalogo { display: flex; flex-wrap: wrap; align-items: end; justify-content: end; gap: 10px; }
+.filtro-tecnica { min-width: 190px; }
+.catalogo-con-carrito { display: grid; grid-template-columns: minmax(0, 1fr) minmax(275px, 320px); align-items: start; gap: 25px; }
+.catalogo-vista { min-width: 0; }
+.productos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.producto-card { min-width: 0; overflow: hidden; border: 1px solid var(--borde); border-radius: 13px; background: white; transition: transform 160ms ease, box-shadow 160ms ease; }
+.producto-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgb(37 59 53 / 9%); }
+.producto-ilustracion {
+  position: relative;
+  display: flex;
+  min-height: 112px;
+  align-items: end;
+  padding: 12px;
+  overflow: hidden;
+  background: #e9dfc9 url('./assets/trama-feria.svg') center / 90px;
+}
+.producto-ilustracion::before, .producto-ilustracion::after { position: absolute; display: block; content: ''; }
+.producto-ilustracion::before { width: 90px; height: 90px; top: 10px; right: 23px; border: 2px solid rgb(37 59 53 / 35%); border-radius: 50% 48% 40% 52%; background: radial-gradient(ellipse at 30% 35%, #c4623a 0 13%, transparent 14%), radial-gradient(ellipse at 64% 46%, #205346 0 15%, transparent 16%), radial-gradient(ellipse at 42% 70%, #e1a35d 0 13%, transparent 14%), #f6edda; box-shadow: 9px 9px 0 rgb(32 83 70 / 14%); }
+.producto-ilustracion-1 { background-color: #e7e6d4; }
+.producto-ilustracion-1::before { border-radius: 7px; transform: rotate(10deg); background: repeating-linear-gradient(0deg, #c4623a 0 7px, #f4e7ca 7px 14px, #205346 14px 19px); }
+.producto-ilustracion-2 { background-color: #ead9c6; }
+.producto-ilustracion-2::before { border-radius: 50% 50% 38% 38%; background: radial-gradient(ellipse at 50% 34%, #e1a35d 0 16%, transparent 17%), repeating-linear-gradient(90deg, #944021 0 8px, #e7c98d 8px 15px, #205346 15px 22px); }
+.producto-ilustracion > span { position: relative; z-index: 1; padding: 5px 8px; border-radius: 6px; background: rgb(255 253 248 / 88%); color: #40554a; font-size: 11px; font-weight: 700; }
+.producto-cuerpo { padding: 15px; }
+.producto-stock { margin: 0 0 5px; color: #6a756d; font-size: 12px; }
+.producto-cuerpo h4, .pedido-fila h4, .compra-card h4 { margin: 0; font: 700 20px/1.2 'Palatino Linotype', 'Book Antiqua', Georgia, serif; overflow-wrap: anywhere; }
+.producto-tecnica { margin: 5px 0; color: #66736a; font-size: 13px; }
+.producto-precio { display: block; margin: 12px 0; color: var(--verde); font-size: 20px; font-weight: 750; }
+.form-agregar { display: grid; gap: 8px; }
+.form-agregar label { grid-template-columns: 1fr 78px; align-items: center; }
+.form-agregar input { min-height: 40px; }
+.carrito-compra { position: sticky; top: 18px; padding: 21px; border: 1px solid #d9d0c1; border-top: 4px solid var(--terracota); border-radius: 14px; background: #fbf8f0; }
+.carrito-compra h3 { margin: 0; font: 700 26px/1.1 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+.carrito-compra .sobrelinea { margin-bottom: 5px; }
+.nombre-cooperativa { margin: 7px 0 15px; color: #65736a; font-size: 13px; }
+.carrito-compra ul { margin: 0; padding: 0; list-style: none; }
+.carrito-compra li { display: grid; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.carrito-compra li strong { display: block; }
+.carrito-compra li small { color: #67736a; }
+.item-carrito-acciones { display: flex; align-items: end; justify-content: space-between; gap: 9px; }
+.item-carrito-acciones label { grid-template-columns: auto 74px; align-items: center; }
+.item-carrito-acciones input { min-height: 38px; padding: 6px; }
+.quitar-item { min-height: 38px; border: 0; background: transparent; color: var(--arcilla); font-weight: 700; cursor: pointer; }
+.quitar-item:hover { text-decoration: underline; }
+.total-pedido { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0; padding-top: 13px; border-top: 1px solid var(--borde); }
+.total-pedido strong { color: var(--verde); font-size: 21px; }
+.confirmar-pedido { width: 100%; }
+.estado-vacio { margin: 12px 0; padding: 18px; border: 1px dashed #cfc8b9; border-radius: 11px; background: #fbf8f0; color: #5d6c62; }
+.estado-error { padding: 17px; border: 1px solid #d9a99d; border-radius: 11px; background: #fff3ee; color: #703923; }
+.estado-error p { margin-top: 0; }
+.seccion-operativa { display: grid; gap: 18px; }
+.controles-seccion { align-items: center; padding-bottom: 17px; border-bottom: 1px solid var(--borde); }
+.controles-seccion label { min-width: 180px; }
+.lista-pedidos, .historial-lista { display: grid; gap: 11px; }
+.pedido-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 17px; padding: 17px; border: 1px solid var(--borde); border-radius: 12px; background: white; }
+.pedido-numero { color: var(--arcilla); font-size: 12px; font-weight: 750; }
+.pedido-dato p { margin: 5px 0 0; color: #66736a; font-size: 14px; }
+.estado-pedido { display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px; border: 1px solid #d5d8c5; border-radius: 999px; background: #f0f2e6; color: #465b3d; font-size: 12px; font-weight: 750; text-transform: capitalize; white-space: nowrap; }
+.estado-preparado { border-color: #e3c492; background: #fcf1d7; color: #755420; }
+.estado-entregado { border-color: #c6d7cc; background: #eaf3ec; color: #315b45; }
+.compra-card { padding: 20px; border: 1px solid var(--borde); border-left: 4px solid var(--terracota); border-radius: 12px; background: white; }
+.compra-cabecera { align-items: center; }
+.fecha-compra { color: #66736a; font-size: 13px; }
+.compra-card ul { margin: 15px 0; padding: 0; list-style: none; }
+.compra-card li { display: flex; justify-content: space-between; gap: 15px; padding: 8px 0; border-bottom: 1px solid #eee9df; }
+.compra-card .total-pedido { margin-bottom: 0; }
+.tabla-ventas { overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; background: white; }
+.fila-venta { display: grid; min-width: 590px; grid-template-columns: .8fr 1.5fr .7fr .9fr; gap: 15px; align-items: center; padding: 14px 17px; border-bottom: 1px solid #eee9df; }
+.fila-venta:last-child { border-bottom: 0; }
+.fila-venta > :last-child { text-align: right; }
+.fila-venta-titulo { background: #f3eee3; color: #5d6c62; font-size: 12px; font-weight: 750; }
+.paginacion { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 20px 0; color: #627166; font-size: 13px; }
+.pie-feria { display: flex; justify-content: space-between; gap: 14px; padding: 18px 4px 0; color: #758076; font-size: 12px; }
+.pie-feria span:first-child { color: var(--verde); font-weight: 750; }
+
+@media (max-width: 980px) {
+  .cabecera { flex-wrap: wrap; }
+  .navegacion { order: 3; width: 100%; justify-content: center; }
+  .cuenta-activa { margin-left: auto; }
+  .productos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .campos-producto { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .feria { width: min(100% - 24px, 600px); padding-top: 12px; }
+  .cabecera { gap: 11px; padding: 12px; border-radius: 14px; }
+  .marca { min-width: 0; }
+  .marca strong { font-size: 22px; }
+  .marca small { font-size: 8px; }
+  .marca-sello { width: 40px; }
+  .cuenta-activa > span { display: none; }
+  .navegacion { justify-content: flex-start; overflow-x: auto; }
+  .navegacion a { flex: 0 0 auto; padding-inline: 12px; font-size: 13px; }
+  .bienvenida { min-height: 290px; grid-template-columns: 1fr; margin-top: 13px; padding: 27px 22px; }
+  .bienvenida::before { background: linear-gradient(90deg, rgb(250 246 237 / 96%), rgb(250 246 237 / 79%)), url('./assets/puesto-jujuy.svg') 66% center / cover no-repeat; }
+  .bienvenida h1 { font-size: clamp(37px, 11vw, 50px); }
+  .bienvenida-arte { display: none; }
+  .acceso-layout { grid-template-columns: 1fr; gap: 0; margin: 0 auto 20px; padding: 0 4px; }
+  .acceso-contexto { padding: 25px 8px 15px; }
+  .acceso-contexto h2 { margin-top: 8px; font-size: 27px; }
+  .acceso { padding: 21px; }
+  .franja-feria { min-height: 174px; margin-top: 13px; padding: 23px 20px; }
+  .franja-feria::before { background: linear-gradient(90deg, rgb(250 246 237 / 97%), rgb(250 246 237 / 80%) 75%, rgb(37 59 53 / 14%)); }
+  .franja-feria h1 { font-size: 34px; }
+  .panel-principal { padding: 21px 16px; }
+  .encabezado-seccion { align-items: start; }
+  .encabezado-seccion h2 { font-size: 32px; }
+  .selector-tienda, .catalogo-controles, .controles-seccion { align-items: stretch; flex-direction: column; }
+  .acciones-catalogo { justify-content: stretch; }
+  .acciones-catalogo > * { flex: 1 1 100%; }
+  .selector-tienda { gap: 10px; }
+  .catalogo-con-carrito { grid-template-columns: minmax(0, 1fr); }
+  .carrito-compra { position: static; grid-row: 1; }
+  .productos-grid { grid-template-columns: 1fr; }
+  .producto-ilustracion { min-height: 135px; }
+  .campos-producto { grid-template-columns: 1fr; }
+  .pedido-fila { grid-template-columns: 1fr auto; gap: 12px; }
+  .pedido-dato { grid-column: 1 / -1; }
+  .pedido-fila > button { grid-column: 1 / -1; }
+  .compra-cabecera { align-items: start; }
+  .pie-feria { flex-direction: column; gap: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

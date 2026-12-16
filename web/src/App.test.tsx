@@ -6,6 +6,7 @@ import { App } from './App';
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
 });
 
 it('registra una cooperativa y deja listo el ingreso con ese usuario', async () => {
@@ -15,7 +16,7 @@ it('registra una cooperativa y deja listo el ingreso con ese usuario', async () 
   );
   vi.stubGlobal('fetch', llamadas);
   render(<App />);
-  await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+  await usuario.click(screen.getByRole('link', { name: 'Crear cuenta' }));
   expect(screen.queryByLabelText('Nombre de la cooperativa')).not.toBeInTheDocument();
   await usuario.selectOptions(screen.getByLabelText('Tipo de cuenta'), 'cooperativa');
   await usuario.type(screen.getByLabelText('Nombre de la cooperativa'), 'Cooperativa Nueva');
@@ -117,7 +118,28 @@ it('explica una respuesta vacía y recupera el catálogo al actualizar', async (
     await screen.findByText('No pudimos cargar los datos. Intentá nuevamente.'),
   ).toBeInTheDocument();
   responderCatalogo = true;
-  await usuario.click(screen.getByText('Actualizar'));
+  await usuario.click(screen.getByRole('button', { name: 'Actualizar catálogo' }));
   expect(await screen.findByText('Manta')).toBeInTheDocument();
   expect(screen.getByRole('status')).toBeEmptyDOMElement();
+});
+
+it('abre el historial del comprador en su propia ruta y conserva el acceso directo', async () => {
+  window.history.replaceState(null, '', '/historial');
+  const usuario = userEvent.setup();
+  vi.stubGlobal('fetch', vi.fn(async (ruta: string) => {
+    if (ruta === '/sesion') return Response.json({ token: 'prueba', rol: 'comprador', cooperativaId: null });
+    if (ruta === '/cooperativas') return Response.json([{ id: 1, nombre: 'Cooperativa Valle' }]);
+    if (ruta === '/mis-pedidos') return Response.json([]);
+    return Response.json([]);
+  }));
+
+  render(<App />);
+  await usuario.type(screen.getByLabelText('Usuario'), 'comprador');
+  await usuario.type(screen.getByLabelText('Clave'), 'clave de prueba');
+  await usuario.click(screen.getByRole('button', { name: 'Entrar' }));
+
+  expect(await screen.findByRole('heading', { name: 'Tus compras' })).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/historial');
+  expect(screen.getByRole('link', { name: 'Historial de compras' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByText(/Todavía no hay compras/)).toBeInTheDocument();
 });

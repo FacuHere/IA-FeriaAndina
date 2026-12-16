@@ -1,9 +1,9 @@
 name: Calidad de Feria Andina
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'integracion/mvp-equipo']
   push:
-    branches: [main]
+    branches: [main, 'integracion/mvp-equipo']
   workflow_dispatch:
 permissions:
   contents: read

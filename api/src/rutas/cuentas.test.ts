@@ -11,12 +11,35 @@ afterAll(async () => {
 it('valida el registro sin consultar la base', async () => {
   const api = request(app);
   const clave = randomUUID();
+  const clave129Bytes = 'a'.repeat(127) + 'é';
   await api.post('/registro').send({ usuario: 'invalido!', clave, rol: 'comprador' }).expect(400);
-  await api.post('/registro').send({ usuario: 'nueva', clave: 'corta', rol: 'comprador' }).expect(400);
+  await api.post('/registro').send({ usuario: 'nueva', clave: 'x'.repeat(11), rol: 'comprador' }).expect(400);
+  await api.post('/registro').send({ usuario: 'nueva', clave: clave129Bytes, rol: 'comprador' }).expect(400);
   await api.post('/registro').send({ usuario: 'nueva', clave, rol: 'cooperativa' }).expect(400);
   await api.post('/registro').send({ usuario: 'nueva', clave, rol: 'admin' }).expect(400);
   await api.post('/registro').send({ usuario: 'comprador', clave, rol: 'comprador' }).expect(409);
 });
+
+it.skipIf(!process.env.PGDATABASE?.endsWith('_test'))(
+  'acepta claves de 12 caracteres y 128 bytes UTF-8',
+  async () => {
+    const api = request(app);
+    const sufijo = randomUUID().slice(0, 8);
+    const usuarios = [`limite12_${sufijo}`, `limite128_${sufijo}`];
+    const claves = ['x'.repeat(12), 'a'.repeat(126) + 'é'];
+    try {
+      for (let indice = 0; indice < usuarios.length; indice += 1) {
+        await api.post('/registro').send({
+          usuario: usuarios[indice],
+          clave: claves[indice],
+          rol: 'comprador',
+        }).expect(201);
+      }
+    } finally {
+      await pool.query('DELETE FROM cuenta WHERE usuario = ANY($1)', [usuarios]);
+    }
+  },
+);
 
 it.skipIf(!process.env.PGDATABASE?.endsWith('_test'))(
   'registra compradores y cooperativas con acceso independiente a productos e historial',

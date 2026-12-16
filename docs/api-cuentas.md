@@ -9,6 +9,11 @@
 | `rol` | `comprador` o `cooperativa`. |
 | `nombreCooperativa` | Obligatorio para el rol `cooperativa`, con un máximo de 100 caracteres. Se omite para comprador. |
 
+Las pruebas de registro rechazan claves de 11 caracteres y de 129 bytes UTF-8.
+Las pruebas de integración aceptan exactamente 12 caracteres y 128 bytes; para
+ejecutarlas, `PGDATABASE` debe apuntar a una base de prueba cuyo nombre termine
+en `_test`.
+
 Devuelve **201** con `usuario`, `rol` y `cooperativaId`. El identificador es nulo
 para compradores y se asigna al crear una cooperativa nueva. La operación
 crea la cuenta y su cooperativa en una transacción. Devuelve **400** para
